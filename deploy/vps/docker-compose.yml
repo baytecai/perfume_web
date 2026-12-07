@@ -1,0 +1,81 @@
+# Production stack on the shared AceCloud server (2 vCPU · 8 GB RAM, Ubuntu 22.04, Noida).
+# Lives at /opt/aura next to .env; CI copies this file there and runs:
+#   docker compose pull && docker compose run --rm migrate && docker compose up -d
+#
+# The host's nginx (shared with other sites) terminates HTTPS and proxies aurafragrance.in,
+# www and admin to 127.0.0.1:3610 — see nginx-aura.conf. Nothing here listens publicly.
+# Images are built by GitHub Actions, never on the server.
+name: aura
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aura
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: aura
+    command: >
+      postgres
+      -c shared_buffers=128MB
+      -c effective_cache_size=512MB
+      -c work_mem=4MB
+      -c maintenance_work_mem=64MB
+      -c max_connections=40
+    shm_size: 128mb
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aura -d aura"]
+      interval: 10s
+      retries: 10
+    mem_limit: 512m
+    logging: *logging
+
+  # One-shot: DB migrations + admin/brand seed (and catalog import on demand). Not a long-running service.
+  migrate:
+    image: ${MIGRATOR_IMAGE:-ghcr.io/mirachtechnologiess/aura-migrator}:${TAG:-latest}
+    profiles: ["tools"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://aura:${POSTGRES_PASSWORD}@db:5432/aura?schema=public
+      RUN_SEED: "true"
+      SEED_DEMO: "false"
+      UPLOAD_DIR: /app/storage/uploads
+    volumes: [uploads:/app/storage/uploads]
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 768m
+    logging: *logging
+
+  web:
+    image: ${WEB_IMAGE:-ghcr.io/mirachtechnologiess/aura-web}:${TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://aura:${POSTGRES_PASSWORD}@db:5432/aura?schema=public&connection_limit=8
+      UPLOAD_DIR: /app/storage/uploads
+      NODE_ENV: production
+      # Keep V8 heap well inside the container limit so Node GCs before the kernel OOM-kills it.
+      NODE_OPTIONS: --max-old-space-size=768
+    volumes:
+      - uploads:/app/storage/uploads
+      - nextcache:/app/.next/cache
+    depends_on:
+      db: { condition: service_healthy }
+    # Loopback only: reachable by the host's nginx, never directly from the internet.
+    ports: ["127.0.0.1:${WEB_PORT:-3610}:3000"]
+    # Least privilege: no Linux capabilities, no setuid escalation (the app runs as non-root "nextjs").
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 200
+    mem_limit: 1g
+    logging: *logging
+
+volumes:
+  pgdata:
+  uploads:
+  nextcache:

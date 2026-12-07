@@ -1,0 +1,170 @@
+name: CI / CD
+
+# Push to main → lint + build → Docker images to GHCR → deploy to the VPS with Docker Compose.
+# The server never builds anything; it only pulls images (deploy/vps/README.md).
+#
+# Repo secrets (Settings → Secrets and variables → Actions) — printed by deploy/vps/setup.sh:
+#   VPS_HOST      server IP
+#   VPS_USER      aura
+#   VPS_SSH_KEY   private key of the deploy user
+#   VPS_PORT      optional, default 22
+# Until VPS_HOST is set the deploy job is skipped (CI + images still run).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP_DIR: /opt/aura
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # Block deploys when a runtime dependency has a known critical vulnerability (e.g. CVE-2025-55182)
+      - run: npm audit --omit=dev --audit-level=critical
+      - run: npx prisma validate
+        env: { DATABASE_URL: "postgresql://x:y@localhost:5432/z" }
+      - run: npx next lint
+      - run: npm run build
+        env:
+          DATABASE_URL: "postgresql://build:build@localhost:5432/build"
+          NEXT_PUBLIC_SITE_URL: https://aurafragrance.in
+
+  images:
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    outputs:
+      web: ${{ steps.names.outputs.web }}
+      migrator: ${{ steps.names.outputs.migrator }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: names
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "web=ghcr.io/${owner}/aura-web" >> "$GITHUB_OUTPUT"
+          echo "migrator=ghcr.io/${owner}/aura-migrator" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          push: true
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=https://aurafragrance.in
+            NEXT_PUBLIC_ADMIN_HOST=admin.aurafragrance.in
+            NEXT_PUBLIC_STORE_ORIGIN=https://aurafragrance.in
+          tags: ${{ steps.names.outputs.web }}:${{ github.sha }},${{ steps.names.outputs.web }}:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+      - name: Migrator image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrator
+          push: true
+          tags: ${{ steps.names.outputs.migrator }}:${{ github.sha }},${{ steps.names.outputs.migrator }}:latest
+          cache-from: type=gha,scope=migrator
+          cache-to: type=gha,mode=max,scope=migrator
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      HAS_VPS: ${{ secrets.VPS_HOST != '' }}
+    steps:
+      - name: VPS not configured yet
+        if: env.HAS_VPS != 'true'
+        run: echo "::notice::VPS_HOST secret not set — skipping deploy. Run deploy/vps/setup.sh on the server and add the secrets it prints."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_VPS == 'true'
+
+      - name: SSH setup
+        if: env.HAS_VPS == 'true'
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
+          PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          cat >> ~/.ssh/config <<EOF
+          Host vps
+            HostName $HOST
+            Port $PORT
+            User ${{ secrets.VPS_USER || 'aura' }}
+            IdentityFile ~/.ssh/deploy_key
+            ServerAliveInterval 30
+          EOF
+
+      - name: Upload compose file
+        if: env.HAS_VPS == 'true'
+        run: scp deploy/vps/docker-compose.yml vps:${APP_DIR}/
+
+      - name: Pull images, migrate, restart
+        if: env.HAS_VPS == 'true'
+        env:
+          WEB_IMAGE: ${{ needs.images.outputs.web }}
+          MIGRATOR_IMAGE: ${{ needs.images.outputs.migrator }}
+          TAG: ${{ github.sha }}
+        run: |
+          # Short-lived registry login (token piped via stdin, never on the command line)
+          echo "${{ secrets.GITHUB_TOKEN }}" | ssh vps "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          # Every step is echoed and the script stops at the first failure (set -e), so a failing
+          # step can never be masked; the registry logout always runs via trap.
+          ssh vps "APP_DIR=${APP_DIR} WEB_IMAGE=${WEB_IMAGE} MIGRATOR_IMAGE=${MIGRATOR_IMAGE} TAG=${TAG} bash -s" <<'DEPLOY'
+          set -euo pipefail
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          export WEB_IMAGE MIGRATOR_IMAGE TAG
+          cd "$APP_DIR"
+          # Keep a copy of every deploy's output on the server (CI job logs need a GitHub login to read)
+          exec > >(tee -a deploy.log) 2>&1
+          echo "===== deploy $TAG $(date -u +%FT%TZ) ====="
+          step() { echo; echo "▶ $*"; }
+          step "Record deployed version in .env"
+          { grep -vE '^(WEB_IMAGE|MIGRATOR_IMAGE|TAG)=' .env || true; printf 'WEB_IMAGE=%s\nMIGRATOR_IMAGE=%s\nTAG=%s\n' "$WEB_IMAGE" "$MIGRATOR_IMAGE" "$TAG"; } > .env.next
+          mv .env.next .env && chmod 600 .env
+          step "Pull images ($TAG)"
+          docker compose --profile tools pull web migrate
+          step "Database up"
+          docker compose up -d --wait db
+          step "Migrate + seed"
+          docker compose run --rm -T migrate </dev/null
+          step "Start web"
+          docker compose up -d --remove-orphans web
+          step "Prune old images"
+          docker image prune -f >/dev/null
+          DEPLOY
+
+      - name: Health check
+        if: env.HAS_VPS == 'true'
+        run: |
+          for i in $(seq 1 30); do
+            if ssh vps "cd ${APP_DIR} && curl -fsS 'http://127.0.0.1:3610/api/health?ready=1'"; then
+              echo; echo "✓ Healthy"; exit 0
+            fi
+            sleep 4
+          done
+          ssh vps "cd ${APP_DIR} && docker compose logs --tail=80 web"
+          exit 1
