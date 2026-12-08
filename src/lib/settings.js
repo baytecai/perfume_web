@@ -6,9 +6,9 @@ import { db } from "./db";
 /** Defaults for every store setting. Admin > Settings overrides these (stored in the Setting table). */
 export const DEFAULT_SETTINGS = {
   store: {
-    name: "Aura Perfumery",
-    tagline: "Wear your aura.",
-    email: "support@aurafragrance.in",
+    name: "Mistora",
+    tagline: "Every spray, a story.",
+    email: "support@mistoraperfume.com",
     phone: "",
     whatsapp: "",
     address: "",
@@ -30,7 +30,7 @@ export const DEFAULT_SETTINGS = {
     razorpayEnabled: false, // "coming soon" until switched on
   },
   seo: {
-    title: "Aura Perfumery — Perfumes, Attars & Body Mists for Men & Women | Cash on Delivery",
+    title: "Mistora — Perfumes, Attars & Body Mists for Men & Women | Cash on Delivery",
     description:
       "Shop long-lasting perfumes, EDPs, attars, body mists, deodorants and gift sets for men & women. Sealed packs, Cash on Delivery across India.",
     keywords: "perfumes online india, perfume for men, perfume for women, edp, attar, ittar, body mist, deodorant, perfume gift set, long lasting perfume, cod perfume",

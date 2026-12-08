@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { SESSION_COOKIE, readToken } from "@/lib/session-token";
 
 /**
- * Hosts (production): storefront on aurafragrance.in, admin panel on admin.aurafragrance.in.
+ * Hosts (production): storefront on mistoraperfume.com, admin panel on admin.mistoraperfume.com.
  * Admin pages live under /admin/* in the app; on the admin host they are served at clean paths
- * (admin.aurafragrance.in/orders → /admin/orders) via an internal rewrite.
+ * (admin.mistoraperfume.com/orders → /admin/orders) via an internal rewrite.
  * NEXT_PUBLIC_ADMIN_HOST is baked in at build time; when it's unset (local dev) /admin works as before.
  */
 const ADMIN_HOST = (process.env.NEXT_PUBLIC_ADMIN_HOST || "").toLowerCase();
@@ -50,7 +50,7 @@ export async function middleware(req) {
       return res;
     }
   } else if (ADMIN_HOST && (host === SITE_HOST || host === `www.${SITE_HOST}`) && isAdminPath(pathname)) {
-    // aurafragrance.in/admin/... → admin.aurafragrance.in/...
+    // mistoraperfume.com/admin/... → admin.mistoraperfume.com/...
     return NextResponse.redirect(absolute(req, ADMIN_HOST, (pathname.slice(6) || "/") + search), 308);
   }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time server bootstrap for Aura Perfumery (Ubuntu 22.04+, Docker + nginx already installed).
+# One-time server bootstrap for Mistora (Ubuntu 22.04+, Docker + nginx already installed).
 # Run as root:  sudo bash setup.sh
 # Creates the `aura` deploy user, /opt/aura with a generated .env, an SSH key for GitHub Actions,
 # and the nginx site. At the end it prints the three GitHub secrets to add.
@@ -7,7 +7,7 @@ set -euo pipefail
 
 APP_USER=aura
 APP_DIR=/opt/aura
-DOMAIN=${DOMAIN:-aurafragrance.in}
+DOMAIN=${DOMAIN:-mistoraperfume.com}
 ADMIN_EMAIL=${ADMIN_EMAIL:-admin@${DOMAIN}}
 
 command -v docker >/dev/null || { echo "Install Docker first: https://docs.docker.com/engine/install/ubuntu/"; exit 1; }

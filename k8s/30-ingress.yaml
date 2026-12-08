@@ -1,5 +1,5 @@
 # Requires ingress-nginx + cert-manager (ClusterIssuer "letsencrypt-prod").
-# Point DNS A records for aurafragrance.in and www.aurafragrance.in at the ingress load balancer IP.
+# Point DNS A records for mistoraperfume.com and www.mistoraperfume.com at the ingress load balancer IP.
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
@@ -7,7 +7,7 @@ metadata:
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: admin@aurafragrance.in
+    email: admin@mistoraperfume.com
     privateKeySecretRef: { name: letsencrypt-prod }
     solvers: [{ http01: { ingress: { ingressClassName: nginx } } }]
 ---
@@ -25,10 +25,10 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - hosts: [aurafragrance.in, www.aurafragrance.in]
+    - hosts: [mistoraperfume.com, www.mistoraperfume.com]
       secretName: aura-tls
   rules:
-    - host: aurafragrance.in
+    - host: mistoraperfume.com
       http:
         paths:
           - path: /

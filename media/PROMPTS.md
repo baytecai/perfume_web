@@ -1,10 +1,10 @@
-# Media guide: Aura Perfumery
+# Media guide: Mistora
 
 Generate or shoot each item, save it under the folder shown, then run `node scripts/media.mjs import`.
 
 ## Rules for realistic results
 
-- **Real brands (Armaf, Lattafa, Rasasi, Davidoff, Ajmal, Fogg, Bella Vita…)**: use the **official product photos** from the brand or your distributor. AI tools change logos and bottle shapes, which misleads buyers and can create trademark problems. Only use AI for your own **Aura Select** products, lifestyle backgrounds and banners.
+- **Real brands (Armaf, Lattafa, Rasasi, Davidoff, Ajmal, Fogg, Bella Vita…)**: use the **official product photos** from the brand or your distributor. AI tools change logos and bottle shapes, which misleads buyers and can create trademark problems. Only use AI for your own **Mistora** products, lifestyle backgrounds and banners.
 - Photos: **4:5 portrait, at least 1600×2000**, bottle centred, the nozzle clearly visible. Photo 1 = hero shot, 2 = lifestyle/ingredients, 3 = box/packaging.
 - Spray videos: **4:5 or 1:1, 3–6 seconds, MP4 (H.264), no audio, under 10 MB**, locked-off camera, same framing as photo 1 so the switch is seamless.
 - Banners: **16:9, 1920×1080 or larger**. Keep the **left third calm and darker**, because the headline sits there. Videos: 6–15 s, loopable, under 15 MB.
@@ -65,84 +65,6 @@ Folder: `media/products/armaf-tag-him-uomo-rosso-100ml/`
 > Real brand: use the official Armaf photos for 1.jpg and 3.jpg. AI is fine for the 2.jpg lifestyle background only.
 - **1.jpg**: *Ultra realistic product photograph of a red glass perfume spray bottle with atomiser cap (Armaf Tag Him Uomo Rosso Eau de Toilette 100ml for Men), deep red and black, cinnamon sticks, star anise, dramatic rim light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
 - **2.jpg**: *Lifestyle photo of the same bottle with cinnamon, lemon, cardamom, lavender arranged around it, deep red and black, cinnamon sticks, star anise, dramatic rim light, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Amber Woods Reed Diffuser Room & Car 200ml Unisex · Room & Car
-Folder: `media/products/aura-select-amber-woods-reed-diffuser-200ml/`
-- **1.jpg**: *Ultra realistic product photograph of an amber glass reed diffuser with rattan sticks, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with orange, cinnamon, clove arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: fragrant wisps rise softly from the reeds, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Coconut Lime Mist Body Mist 200ml Unisex · Body Mist
-Folder: `media/products/aura-select-coconut-lime-mist-200ml/`
-- **1.jpg**: *Ultra realistic product photograph of a lime tall plastic body mist spray bottle, bright daylight, sliced citrus, water droplets, mint leaves, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with lime, coconut water, jasmine arranged around it, bright daylight, sliced citrus, water droplets, mint leaves, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand pumps the bottle and a wide, soft, airy cloud of mist blooms and drifts, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Discovery Miniature Vial Miniature 5ml Unisex · Miniature
-Folder: `media/products/aura-select-discovery-miniature-vial-5ml/`
-- **1.jpg**: *Ultra realistic product photograph of a violet tiny 5 ml perfume miniature vial, creamy beige cashmere, soft diffused light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with pear, iris arranged around it, creamy beige cashmere, soft diffused light, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a fingertip presses the tiny atomiser and a short, delicate mist puffs out, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Elixir Oud Royale Parfum 50ml Unisex · Spray Bottle
-Folder: `media/products/aura-select-elixir-oud-royale-50ml/`
-- **1.jpg**: *Ultra realistic product photograph of a brown glass perfume spray bottle with atomiser cap, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with saffron, pink pepper, oud, rose arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Jasmine Solid Perfume Solid Perfume 15ml for Women · Solid Perfume
-Folder: `media/products/aura-select-jasmine-solid-perfume-15ml/`
-- **1.jpg**: *Ultra realistic product photograph of a gold round metal solid perfume compact, lid open showing the balm, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with bergamot, jasmine sambac arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a fingertip swirls the balm and touches the wrist, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Kannauj Gulab Ittar Attar 8ml for Women · Attar
-Folder: `media/products/aura-select-kannauj-gulab-ittar-8ml/`
-- **1.jpg**: *Ultra realistic product photograph of a rose small cut-glass attar bottle with a long glass dip-stick stopper, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with rose, rose, geranium arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: the glass dip-stick lifts out with a glistening drop of golden oil and dabs onto a wrist, the oil sheen spreading, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Luxury Discovery Trio Gift Set 90ml Unisex · Gift Set
-Folder: `media/products/aura-select-luxury-discovery-trio-90ml/`
-- **1.jpg**: *Ultra realistic product photograph of a rose luxury perfume gift box set with bottles, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with bergamot, pear, rose, oud arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: the box lid lifts and one bottle sprays a fine mist, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Neroli Breeze Cologne Eau de Cologne 150ml Unisex · Spray Bottle
-Folder: `media/products/aura-select-neroli-breeze-cologne-150ml/`
-- **1.jpg**: *Ultra realistic product photograph of a lime glass perfume spray bottle with atomiser cap, bright daylight, sliced citrus, water droplets, mint leaves, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with neroli, lemon, bergamot, orange blossom arranged around it, bright daylight, sliced citrus, water droplets, mint leaves, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Rose Oud Pocket Perfume Pocket Spray 18ml Unisex · Pocket Spray
-Folder: `media/products/aura-select-rose-oud-pocket-perfume-18ml/`
-- **1.jpg**: *Ultra realistic product photograph of a red slim pocket perfume spray, 20 ml, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with saffron, rose arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a thumb presses the pocket spray and a fine mist puffs out sideways, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Sandal Roll-on Roll-on 8ml for Men · Roll-on
-Folder: `media/products/aura-select-sandal-roll-on-8ml/`
-- **1.jpg**: *Ultra realistic product photograph of an amber small glass roll-on perfume oil with a steel rollerball, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with cardamom, sandalwood arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: the rollerball glides across a wrist leaving a glossy oil trail, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Silk Petal Hair Mist Hair Mist 100ml for Women · Hair Mist
-Folder: `media/products/aura-select-silk-petal-hair-mist-100ml/`
-- **1.jpg**: *Ultra realistic product photograph of a blush elegant hair mist spray bottle, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with pear, freesia, peony, rose arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a gentle veil of soft mist floats down over glossy hair, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Vanilla Cashmere Mist Body Mist 250ml for Women · Body Mist
-Folder: `media/products/aura-select-vanilla-cashmere-mist-250ml/`
-- **1.jpg**: *Ultra realistic product photograph of an orange tall plastic body mist spray bottle, warm gold and amber glow, saffron threads, dark velvet, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with pear, vanilla orchid arranged around it, warm gold and amber glow, saffron threads, dark velvet, editorial beauty photography, 4:5.*
-- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand pumps the bottle and a wide, soft, airy cloud of mist blooms and drifts, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
-
-### Aura Select Velvet Iris Extrait Parfum 50ml for Women · Spray Bottle
-Folder: `media/products/aura-select-velvet-iris-extrait-50ml/`
-- **1.jpg**: *Ultra realistic product photograph of a violet glass perfume spray bottle with atomiser cap, creamy beige cashmere, soft diffused light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
-- **2.jpg**: *Lifestyle photo of the same bottle with pear, pink pepper, iris, violet arranged around it, creamy beige cashmere, soft diffused light, editorial beauty photography, 4:5.*
 - **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
 
 ### Bella Vita CEO Man Eau de Parfum 100ml for Men · Spray Bottle
@@ -221,6 +143,132 @@ Folder: `media/products/lattafa-yara-100ml/`
 - **1.jpg**: *Ultra realistic product photograph of a pink glass perfume spray bottle with atomiser cap (Lattafa Yara Eau de Parfum 100ml for Women), peach and vanilla tones, ripe fruit, caramel drizzle, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
 - **2.jpg**: *Lifestyle photo of the same bottle with orchid, heliotrope, mandarin, tropical fruits arranged around it, peach and vanilla tones, ripe fruit, caramel drizzle, editorial beauty photography, 4:5.*
 - **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Ambre Nuit Eau de Parfum 100ml Unisex · Spray Bottle
+Folder: `media/products/mistora-ambre-nuit-edp-100ml/`
+- **1.jpg**: *Ultra realistic product photograph of an amber glass perfume spray bottle with atomiser cap, warm gold and amber glow, saffron threads, dark velvet, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with saffron, cardamom, bergamot, labdanum arranged around it, warm gold and amber glow, saffron threads, dark velvet, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Cèdre Bleu Eau de Parfum 100ml for Men · Spray Bottle
+Folder: `media/products/mistora-cedre-bleu-edp-100ml/`
+- **1.jpg**: *Ultra realistic product photograph of a blue glass perfume spray bottle with atomiser cap, deep ocean blue, splashing water, wet stones, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with sea notes, grapefruit, mint, lavender arranged around it, deep ocean blue, splashing water, wet stones, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Iris Poudré Eau de Parfum 100ml for Women · Spray Bottle
+Folder: `media/products/mistora-iris-poudre-edp-100ml/`
+- **1.jpg**: *Ultra realistic product photograph of a violet glass perfume spray bottle with atomiser cap, creamy beige cashmere, soft diffused light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with pear, pink pepper, iris, violet arranged around it, creamy beige cashmere, soft diffused light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Néroli Soleil Eau de Parfum 100ml Unisex · Spray Bottle
+Folder: `media/products/mistora-neroli-soleil-edp-100ml/`
+- **1.jpg**: *Ultra realistic product photograph of an orange glass perfume spray bottle with atomiser cap, bright daylight, sliced citrus, water droplets, mint leaves, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with neroli, bergamot, mandarin, orange blossom arranged around it, bright daylight, sliced citrus, water droplets, mint leaves, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Oud Impérial Extrait de Parfum 50ml for Men · Spray Bottle
+Folder: `media/products/mistora-oud-imperial-extrait-50ml/`
+- **1.jpg**: *Ultra realistic product photograph of a black glass perfume spray bottle with atomiser cap, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with saffron, pink pepper, oud, rose arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Rose Velours Eau de Parfum 100ml for Women · Spray Bottle
+Folder: `media/products/mistora-rose-velours-edp-100ml/`
+- **1.jpg**: *Ultra realistic product photograph of a rose glass perfume spray bottle with atomiser cap, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with lychee, bergamot, pink pepper, damask rose arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Santal Musc Eau de Parfum 100ml Unisex · Spray Bottle
+Folder: `media/products/mistora-santal-musc-edp-100ml/`
+- **1.jpg**: *Ultra realistic product photograph of a gold glass perfume spray bottle with atomiser cap, creamy beige cashmere, soft diffused light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with pear, cardamom, iris, sandalwood arranged around it, creamy beige cashmere, soft diffused light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Amber Woods Reed Diffuser Room & Car 200ml Unisex · Room & Car
+Folder: `media/products/mistora-select-amber-woods-reed-diffuser-200ml/`
+- **1.jpg**: *Ultra realistic product photograph of an amber glass reed diffuser with rattan sticks, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with orange, cinnamon, clove arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: fragrant wisps rise softly from the reeds, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Coconut Lime Mist Body Mist 200ml Unisex · Body Mist
+Folder: `media/products/mistora-select-coconut-lime-mist-200ml/`
+- **1.jpg**: *Ultra realistic product photograph of a lime tall plastic body mist spray bottle, bright daylight, sliced citrus, water droplets, mint leaves, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with lime, coconut water, jasmine arranged around it, bright daylight, sliced citrus, water droplets, mint leaves, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand pumps the bottle and a wide, soft, airy cloud of mist blooms and drifts, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Discovery Miniature Vial Miniature 5ml Unisex · Miniature
+Folder: `media/products/mistora-select-discovery-miniature-vial-5ml/`
+- **1.jpg**: *Ultra realistic product photograph of a violet tiny 5 ml perfume miniature vial, creamy beige cashmere, soft diffused light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with pear, iris arranged around it, creamy beige cashmere, soft diffused light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a fingertip presses the tiny atomiser and a short, delicate mist puffs out, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Elixir Oud Royale Parfum 50ml Unisex · Spray Bottle
+Folder: `media/products/mistora-select-elixir-oud-royale-50ml/`
+- **1.jpg**: *Ultra realistic product photograph of a brown glass perfume spray bottle with atomiser cap, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with saffron, pink pepper, oud, rose arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Jasmine Solid Perfume Solid Perfume 15ml for Women · Solid Perfume
+Folder: `media/products/mistora-select-jasmine-solid-perfume-15ml/`
+- **1.jpg**: *Ultra realistic product photograph of a gold round metal solid perfume compact, lid open showing the balm, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with bergamot, jasmine sambac arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a fingertip swirls the balm and touches the wrist, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Kannauj Gulab Ittar Attar 8ml for Women · Attar
+Folder: `media/products/mistora-select-kannauj-gulab-ittar-8ml/`
+- **1.jpg**: *Ultra realistic product photograph of a rose small cut-glass attar bottle with a long glass dip-stick stopper, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with rose, rose, geranium arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: the glass dip-stick lifts out with a glistening drop of golden oil and dabs onto a wrist, the oil sheen spreading, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Luxury Discovery Trio Gift Set 90ml Unisex · Gift Set
+Folder: `media/products/mistora-select-luxury-discovery-trio-90ml/`
+- **1.jpg**: *Ultra realistic product photograph of a rose luxury perfume gift box set with bottles, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with bergamot, pear, rose, oud arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: the box lid lifts and one bottle sprays a fine mist, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Neroli Breeze Cologne Eau de Cologne 150ml Unisex · Spray Bottle
+Folder: `media/products/mistora-select-neroli-breeze-cologne-150ml/`
+- **1.jpg**: *Ultra realistic product photograph of a lime glass perfume spray bottle with atomiser cap, bright daylight, sliced citrus, water droplets, mint leaves, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with neroli, lemon, bergamot, orange blossom arranged around it, bright daylight, sliced citrus, water droplets, mint leaves, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Rose Oud Pocket Perfume Pocket Spray 18ml Unisex · Pocket Spray
+Folder: `media/products/mistora-select-rose-oud-pocket-perfume-18ml/`
+- **1.jpg**: *Ultra realistic product photograph of a red slim pocket perfume spray, 20 ml, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with saffron, rose arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a thumb presses the pocket spray and a fine mist puffs out sideways, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Sandal Roll-on Roll-on 8ml for Men · Roll-on
+Folder: `media/products/mistora-select-sandal-roll-on-8ml/`
+- **1.jpg**: *Ultra realistic product photograph of an amber small glass roll-on perfume oil with a steel rollerball, dark walnut wood, smoky amber light, sandalwood chips, studio lighting, crisp reflections on the glass, centred, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with cardamom, sandalwood arranged around it, dark walnut wood, smoky amber light, sandalwood chips, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: the rollerball glides across a wrist leaving a glossy oil trail, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Silk Petal Hair Mist Hair Mist 100ml for Women · Hair Mist
+Folder: `media/products/mistora-select-silk-petal-hair-mist-100ml/`
+- **1.jpg**: *Ultra realistic product photograph of a blush elegant hair mist spray bottle, soft blush pink silk, rose petals, morning light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with pear, freesia, peony, rose arranged around it, soft blush pink silk, rose petals, morning light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a gentle veil of soft mist floats down over glossy hair, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Vanilla Cashmere Mist Body Mist 250ml for Women · Body Mist
+Folder: `media/products/mistora-select-vanilla-cashmere-mist-250ml/`
+- **1.jpg**: *Ultra realistic product photograph of an orange tall plastic body mist spray bottle, warm gold and amber glow, saffron threads, dark velvet, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with pear, vanilla orchid arranged around it, warm gold and amber glow, saffron threads, dark velvet, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand pumps the bottle and a wide, soft, airy cloud of mist blooms and drifts, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Select Velvet Iris Extrait Parfum 50ml for Women · Spray Bottle
+Folder: `media/products/mistora-select-velvet-iris-extrait-50ml/`
+- **1.jpg**: *Ultra realistic product photograph of a violet glass perfume spray bottle with atomiser cap, creamy beige cashmere, soft diffused light, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with pear, pink pepper, iris, violet arranged around it, creamy beige cashmere, soft diffused light, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a dark background, slow motion, photorealistic, 4 seconds, no text.*
+
+### Mistora Thé Vert Eau de Parfum 100ml Unisex · Spray Bottle
+Folder: `media/products/mistora-the-vert-edp-100ml/`
+- **1.jpg**: *Ultra realistic product photograph of a green glass perfume spray bottle with atomiser cap, bright daylight, sliced citrus, water droplets, mint leaves, studio lighting, crisp reflections on the glass, centred, nozzle clearly visible, 4:5, no text.*
+- **2.jpg**: *Lifestyle photo of the same bottle with green tea, lemon, mint, jasmine arranged around it, bright daylight, sliced citrus, water droplets, mint leaves, editorial beauty photography, 4:5.*
+- **spray.mp4**: *Locked-off macro shot, same framing as photo 1: a hand presses the atomiser and a fine, glittering mist of tiny droplets bursts sideways in a cone, droplets catching the light against a soft light background, slow motion, photorealistic, 4 seconds, no text.*
 
 ### Nike Nike Up or Down Women Deodorant 200ml for Women · Deodorant
 Folder: `media/products/nike-nike-up-or-down-women-200ml/`

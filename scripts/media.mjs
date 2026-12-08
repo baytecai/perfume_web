@@ -190,13 +190,13 @@ const MOOD = {
 async function prompts() {
   const rows = await db.product.findMany({ include: { brand: true }, orderBy: [{ brand: { name: "asc" } }, { name: "asc" }] });
   const out = [
-    "# Media guide: Aura Perfumery",
+    "# Media guide: Mistora",
     "",
     "Generate or shoot each item, save it under the folder shown, then run `node scripts/media.mjs import`.",
     "",
     "## Rules for realistic results",
     "",
-    "- **Real brands (Armaf, Lattafa, Rasasi, Davidoff, Ajmal, Fogg, Bella Vita…)**: use the **official product photos** from the brand or your distributor. AI tools change logos and bottle shapes, which misleads buyers and can create trademark problems. Only use AI for your own **Aura Select** products, lifestyle backgrounds and banners.",
+    "- **Real brands (Armaf, Lattafa, Rasasi, Davidoff, Ajmal, Fogg, Bella Vita…)**: use the **official product photos** from the brand or your distributor. AI tools change logos and bottle shapes, which misleads buyers and can create trademark problems. Only use AI for your own **Mistora** products, lifestyle backgrounds and banners.",
     "- Photos: **4:5 portrait, at least 1600×2000**, bottle centred, the nozzle clearly visible. Photo 1 = hero shot, 2 = lifestyle/ingredients, 3 = box/packaging.",
     "- Spray videos: **4:5 or 1:1, 3–6 seconds, MP4 (H.264), no audio, under 10 MB**, locked-off camera, same framing as photo 1 so the switch is seamless.",
     "- Banners: **16:9, 1920×1080 or larger**. Keep the **left third calm and darker**, because the headline sits there. Videos: 6–15 s, loopable, under 15 MB.",
@@ -221,7 +221,7 @@ async function prompts() {
   for (const p of rows) {
     const look = `${p.bottleColor ? `${p.bottleColor.toLowerCase()} ` : ""}${SHOT[p.format] || SHOT["Spray Bottle"]}`;
     const mood = MOOD[p.family] || "soft neutral studio light";
-    const real = p.brand.name !== "Aura Select";
+    const real = p.brand.name !== "Mistora";
     out.push(`### ${p.name} · ${p.format || ""}`);
     out.push(`Folder: \`media/products/${p.slug}/\``);
     if (real) out.push(`> Real brand: use the official ${p.brand.name} photos for 1.jpg and 3.jpg. AI is fine for the 2.jpg lifestyle background only.`);

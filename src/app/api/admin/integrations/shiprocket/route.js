@@ -8,7 +8,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const webhookUrl = () => `${(process.env.NEXT_PUBLIC_SITE_URL || "https://aurafragrance.in").replace(/\/$/, "")}/api/hooks/courier-update`;
+const webhookUrl = () => `${(process.env.NEXT_PUBLIC_SITE_URL || "https://mistoraperfume.com").replace(/\/$/, "")}/api/hooks/courier-update`;
 
 /** Connection status, settings, pickup addresses and wallet. Credentials never leave the server. */
 async function status({ live = true, isAdmin = false } = {}) {

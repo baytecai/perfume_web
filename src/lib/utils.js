@@ -19,7 +19,7 @@ export function slugify(str = "") {
 }
 
 export const siteUrl = (path = "") =>
-  `${(process.env.NEXT_PUBLIC_SITE_URL || "https://aurafragrance.in").replace(/\/$/, "")}${path}`;
+  `${(process.env.NEXT_PUBLIC_SITE_URL || "https://mistoraperfume.com").replace(/\/$/, "")}${path}`;
 
 export function generateOrderNumber() {
   const d = new Date();

@@ -9,7 +9,7 @@ metadata:
   name: web-config
   namespace: aura
 data:
-  NEXT_PUBLIC_SITE_URL: "https://aurafragrance.in"
+  NEXT_PUBLIC_SITE_URL: "https://mistoraperfume.com"
   NVIDIA_BASE_URL: "https://integrate.api.nvidia.com/v1"
   NVIDIA_TEXT_MODEL: "nvidia/nemotron-3-super-120b-a12b"
   NVIDIA_VISION_MODEL: "nvidia/nemotron-3.5-super-vl-120b-a12b"
@@ -21,7 +21,7 @@ data:
 #     --from-literal=DATABASE_URL='postgresql://aura:<pw>@postgres:5432/aura?schema=public' \
 #     --from-literal=AUTH_SECRET='<48+ random chars>' \
 #     --from-literal=NVIDIA_API_KEY='<nvapi-...>' \
-#     --from-literal=ADMIN_EMAIL='admin@aurafragrance.in' \
+#     --from-literal=ADMIN_EMAIL='admin@mistoraperfume.com' \
 #     --from-literal=ADMIN_PASSWORD='<strong password>' \
 #     --from-literal=RAZORPAY_KEY_ID='' --from-literal=RAZORPAY_KEY_SECRET=''
 #

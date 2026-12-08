@@ -13,7 +13,7 @@ export default function NotFound() {
       <div className="border-b border-line bg-white">
         <div className="container-lux flex h-14 items-center">
           <Link href="/" className="text-[20px] font-extrabold tracking-tight text-bone">
-            Aura <span className="text-gold">Perfumery</span>
+            Mistora <span className="text-gold">Perfume</span>
           </Link>
         </div>
       </div>

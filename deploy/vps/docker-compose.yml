@@ -2,7 +2,7 @@
 # Lives at /opt/aura next to .env; CI copies this file there and runs:
 #   docker compose pull && docker compose run --rm migrate && docker compose up -d
 #
-# The host's nginx (shared with other sites) terminates HTTPS and proxies aurafragrance.in,
+# The host's nginx (shared with other sites) terminates HTTPS and proxies mistoraperfume.com,
 # www and admin to 127.0.0.1:3610 — see nginx-aura.conf. Nothing here listens publicly.
 # Images are built by GitHub Actions, never on the server.
 name: aura

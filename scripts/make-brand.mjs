@@ -1,4 +1,4 @@
-// Generates every Aura Perfumery brand asset from vector art (no master image or database needed):
+// Generates every Mistora brand asset from vector art (no master image or database needed):
 //   public/logo.png         lockup, dark text (light backgrounds)
 //   public/logo-light.png   lockup, white text (dark backgrounds)
 //   public/logo-icon.png    bottle mark, 512px transparent
@@ -28,11 +28,11 @@ const SANS = "Segoe UI, Arial, sans-serif";
 function lockup(dark) {
   const ink = dark ? "#2a0b33" : "#ffffff";
   const sub = dark ? "#d81b72" : "#ffd6ea";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="240" viewBox="0 0 1080 240"><defs>${GRAD}</defs>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="240" viewBox="0 0 1280 240"><defs>${GRAD}</defs>
     ${mark()}
-    <text x="236" y="160" font-family="${SERIF}" font-style="italic" font-weight="700" font-size="132" letter-spacing="-2" fill="${ink}">Aura</text>
-    <text x="610" y="128" font-family="${SANS}" font-weight="700" font-size="44" letter-spacing="14" fill="${sub}">PERFUMERY</text>
-    <rect x="612" y="148" width="400" height="6" rx="3" fill="url(#g)"/>
+    <text x="236" y="160" font-family="${SERIF}" font-style="italic" font-weight="700" font-size="132" letter-spacing="-2" fill="${ink}">Mistora</text>
+    <text x="792" y="128" font-family="${SANS}" font-weight="700" font-size="44" letter-spacing="14" fill="${sub}">PERFUME</text>
+    <rect x="794" y="148" width="318" height="6" rx="3" fill="url(#g)"/>
   </svg>`;
 }
 
@@ -53,9 +53,9 @@ await png(tile(512)).resize(64).toFile("src/app/icon.png");
 
 // ---- OG card ----
 const bottles = [
-  { brand: "Aura", name: "Rose Oud", format: "Spray Bottle", bottleShape: "Flacon", bottleColor: "Rose", family: "Floral", seed: 1 },
-  { brand: "Aura", name: "Amber Attar", format: "Attar", bottleShape: "Round", bottleColor: "Gold", family: "Oriental / Amber", seed: 2 },
-  { brand: "Aura", name: "Sea Mist", format: "Body Mist", bottleShape: "Cylinder", bottleColor: "Aqua", family: "Aquatic / Marine", seed: 3 },
+  { brand: "Mistora", name: "Rose Oud", format: "Spray Bottle", bottleShape: "Flacon", bottleColor: "Rose", family: "Floral", seed: 1 },
+  { brand: "Mistora", name: "Amber Attar", format: "Attar", bottleShape: "Round", bottleColor: "Gold", family: "Oriental / Amber", seed: 2 },
+  { brand: "Mistora", name: "Sea Mist", format: "Body Mist", bottleShape: "Cylinder", bottleColor: "Aqua", family: "Aquatic / Marine", seed: 3 },
 ];
 const shots = await Promise.all(
   bottles.map((b, i) => sharp(Buffer.from(perfumeSvg(b))).resize(i === 1 ? 300 : 250).png().toBuffer())

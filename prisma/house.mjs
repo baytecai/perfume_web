@@ -1,12 +1,12 @@
-// The Aura house catalogue: real product photography, spray video and cinematic banners shipped in
-// public/media/aura (part of the app image, so it works without the uploads volume).
+// The Mistora house catalogue: real product photography, spray video and cinematic banners shipped in
+// public/media/mistora (part of the app image, so it works without the uploads volume).
 // Runs on every seed, also in production (SEED_DEMO=false). Idempotent: nothing the admin has edited
 // is overwritten. Products/banners are only created when missing, and images are only filled in
 // where the current one is empty or procedural seed art.
 import { readFileSync } from "node:fs";
 
 const BLUR = JSON.parse(readFileSync(new URL("./house-blur.json", import.meta.url), "utf8"));
-const M = (name) => `/media/aura/${name}.webp`;
+const M = (name) => `/media/mistora/${name}.webp`;
 const isSeedArt = (url) => !url || url.startsWith("/uploads/seed/");
 
 const CATEGORY_TREE = [
@@ -45,19 +45,19 @@ const CATEGORY_IMAGES = {
   season, occasions, top, heart, base, flags (f=featured b=best-seller n=new), nozzle "x,y" %, spray video?]
 */
 const HOUSE = [
-  ["aura-rose-velours-edp-100ml", "Rose Velours", "Eau de Parfum", "WOMEN", 2799, 3699, "Eau de Parfum", "Floral", 100, "Square", "Rose", "Long", "Moderate", "All Season", ["Date night", "Wedding / Festive"], ["Lychee", "Bergamot", "Pink Pepper"], ["Damask Rose", "Peony", "Jasmine"], ["White Musk", "Vanilla", "Cedarwood"], "fbn", "54,37", "/media/aura/spray-rose-velours.mp4"],
-  ["aura-oud-imperial-extrait-50ml", "Oud Impérial", "Parfum & Extrait", "MEN", 3499, 4999, "Parfum / Extrait", "Woody", 50, "Square", "Black", "Very Long", "Strong", "Winter", ["Wedding / Festive", "Party / Night out"], ["Saffron", "Pink Pepper"], ["Oud", "Rose", "Leather"], ["Sandalwood", "Amber", "Patchouli"], "fn", "55,36"],
-  ["aura-ambre-nuit-edp-100ml", "Ambre Nuit", "Eau de Parfum", "UNISEX", 2999, 3999, "Eau de Parfum", "Oriental / Amber", 100, "Square", "Amber", "Very Long", "Strong", "Winter", ["Date night", "Party / Night out"], ["Saffron", "Cardamom", "Bergamot"], ["Labdanum", "Rose", "Tonka Bean"], ["Amber", "Vanilla", "Benzoin"], "fb", "58,35"],
-  ["aura-cedre-bleu-edp-100ml", "Cèdre Bleu", "Eau de Parfum", "MEN", 2499, 3299, "Eau de Parfum", "Aquatic / Marine", 100, "Square", "Blue", "Long", "Moderate", "Summer", ["Daily / Office", "Sports / Gym"], ["Sea Notes", "Grapefruit", "Mint"], ["Lavender", "Sage", "Geranium"], ["Cedarwood", "Ambroxan", "Musk"], "b", "57,38"],
-  ["aura-santal-musc-edp-100ml", "Santal Musc", "Eau de Parfum", "UNISEX", 2599, 3499, "Eau de Parfum", "Musky", 100, "Square", "Gold", "Long", "Moderate", "All Season", ["Daily / Office", "Date night"], ["Pear", "Cardamom"], ["Iris", "Sandalwood"], ["White Musk", "Cashmere Wood", "Vanilla"], "b", "57,37"],
-  ["aura-neroli-soleil-edp-100ml", "Néroli Soleil", "Eau de Parfum", "UNISEX", 2199, 2899, "Eau de Parfum", "Fresh / Citrus", 100, "Square", "Orange", "Medium", "Moderate", "Summer", ["Daily / Office", "Sports / Gym"], ["Neroli", "Bergamot", "Mandarin"], ["Orange Blossom", "Petitgrain"], ["White Musk", "Vetiver"], "n", "56,39"],
-  ["aura-iris-poudre-edp-100ml", "Iris Poudré", "Eau de Parfum", "WOMEN", 2699, 3599, "Eau de Parfum", "Musky", 100, "Square", "Violet", "Long", "Moderate", "All Season", ["Date night", "Daily / Office"], ["Pear", "Pink Pepper"], ["Iris", "Violet", "Jasmine"], ["Musk", "Vanilla", "Cashmere Wood"], "n", "56,37"],
-  ["aura-the-vert-edp-100ml", "Thé Vert", "Eau de Parfum", "UNISEX", 1999, 2699, "Eau de Parfum", "Fresh / Citrus", 100, "Square", "Green", "Medium", "Light", "Summer", ["Daily / Office", "Sports / Gym"], ["Green Tea", "Lemon", "Mint"], ["Jasmine", "Fig Leaf"], ["White Musk", "Vetiver"], "n", "58,39"],
+  ["mistora-rose-velours-edp-100ml", "Rose Velours", "Eau de Parfum", "WOMEN", 2799, 3699, "Eau de Parfum", "Floral", 100, "Square", "Rose", "Long", "Moderate", "All Season", ["Date night", "Wedding / Festive"], ["Lychee", "Bergamot", "Pink Pepper"], ["Damask Rose", "Peony", "Jasmine"], ["White Musk", "Vanilla", "Cedarwood"], "fbn", "54,37", "/media/mistora/spray-rose-velours.mp4"],
+  ["mistora-oud-imperial-extrait-50ml", "Oud Impérial", "Parfum & Extrait", "MEN", 3499, 4999, "Parfum / Extrait", "Woody", 50, "Square", "Black", "Very Long", "Strong", "Winter", ["Wedding / Festive", "Party / Night out"], ["Saffron", "Pink Pepper"], ["Oud", "Rose", "Leather"], ["Sandalwood", "Amber", "Patchouli"], "fn", "55,36"],
+  ["mistora-ambre-nuit-edp-100ml", "Ambre Nuit", "Eau de Parfum", "UNISEX", 2999, 3999, "Eau de Parfum", "Oriental / Amber", 100, "Square", "Amber", "Very Long", "Strong", "Winter", ["Date night", "Party / Night out"], ["Saffron", "Cardamom", "Bergamot"], ["Labdanum", "Rose", "Tonka Bean"], ["Amber", "Vanilla", "Benzoin"], "fb", "58,35"],
+  ["mistora-cedre-bleu-edp-100ml", "Cèdre Bleu", "Eau de Parfum", "MEN", 2499, 3299, "Eau de Parfum", "Aquatic / Marine", 100, "Square", "Blue", "Long", "Moderate", "Summer", ["Daily / Office", "Sports / Gym"], ["Sea Notes", "Grapefruit", "Mint"], ["Lavender", "Sage", "Geranium"], ["Cedarwood", "Ambroxan", "Musk"], "b", "57,38"],
+  ["mistora-santal-musc-edp-100ml", "Santal Musc", "Eau de Parfum", "UNISEX", 2599, 3499, "Eau de Parfum", "Musky", 100, "Square", "Gold", "Long", "Moderate", "All Season", ["Daily / Office", "Date night"], ["Pear", "Cardamom"], ["Iris", "Sandalwood"], ["White Musk", "Cashmere Wood", "Vanilla"], "b", "57,37"],
+  ["mistora-neroli-soleil-edp-100ml", "Néroli Soleil", "Eau de Parfum", "UNISEX", 2199, 2899, "Eau de Parfum", "Fresh / Citrus", 100, "Square", "Orange", "Medium", "Moderate", "Summer", ["Daily / Office", "Sports / Gym"], ["Neroli", "Bergamot", "Mandarin"], ["Orange Blossom", "Petitgrain"], ["White Musk", "Vetiver"], "n", "56,39"],
+  ["mistora-iris-poudre-edp-100ml", "Iris Poudré", "Eau de Parfum", "WOMEN", 2699, 3599, "Eau de Parfum", "Musky", 100, "Square", "Violet", "Long", "Moderate", "All Season", ["Date night", "Daily / Office"], ["Pear", "Pink Pepper"], ["Iris", "Violet", "Jasmine"], ["Musk", "Vanilla", "Cashmere Wood"], "n", "56,37"],
+  ["mistora-the-vert-edp-100ml", "Thé Vert", "Eau de Parfum", "UNISEX", 1999, 2699, "Eau de Parfum", "Fresh / Citrus", 100, "Square", "Green", "Medium", "Light", "Summer", ["Daily / Office", "Sports / Gym"], ["Green Tea", "Lemon", "Mint"], ["Jasmine", "Fig Leaf"], ["White Musk", "Vetiver"], "n", "58,39"],
 ];
-const imageFor = (slug) => "p-" + slug.replace(/^aura-/, "").replace(/-(edp|extrait)-\d+ml$/, "");
+const imageFor = (slug) => "p-" + slug.replace(/^mistora-/, "").replace(/-(edp|extrait)-\d+ml$/, "");
 
 const CINEMA = [
-  { title: "Find your\nsignature scent", subtitle: "Eau de parfum, extraits and attars that last from the morning meeting to midnight.", badge: "Aura Perfumery", image: M("hero-rock-poster"), video: "/media/aura/hero-rock.mp4", ctaLabel: "Explore perfumes", ctaHref: "/perfumes" },
+  { title: "Find your\nsignature scent", subtitle: "Eau de parfum, extraits and attars that last from the morning meeting to midnight.", badge: "Mistora", image: M("hero-rock-poster"), video: "/media/mistora/hero-rock.mp4", ctaLabel: "Explore perfumes", ctaHref: "/perfumes" },
   { title: "The art\nof gifting", subtitle: "Boxed perfumes and discovery sets, wrapped and ready to give.", badge: "Gift sets", image: M("banner-gifting"), mobileImage: M("banner-gifting-mobile"), ctaLabel: "Shop gift sets", ctaHref: "/category/gift-sets" },
   { title: "Mist,\nall day long", subtitle: "Light body mists to spray generously, from morning to night.", badge: "Body mists", image: M("banner-body-mist"), mobileImage: M("banner-body-mist-mobile"), ctaLabel: "Shop body mists", ctaHref: "/category/body-mists" },
   { title: "The attar\nhouse", subtitle: "Alcohol-free ittars and perfume oils from Kannauj and Arabia.", badge: "Attars & oils", image: M("banner-attars"), mobileImage: M("banner-attars-mobile"), ctaLabel: "Shop attars", ctaHref: "/category/attars-oils" },
@@ -66,9 +66,9 @@ const DEAL_IMAGES = ["banner-gifting", "banner-attars", "banner-body-mist"];
 
 export async function seedHouse(db) {
   const brand = await db.brand.upsert({
-    where: { slug: "aura-select" },
+    where: { slug: "mistora" },
     update: {},
-    create: { name: "Aura Select", slug: "aura-select", country: "India", isFeatured: true, sortOrder: 0, description: "The Aura house label: eau de parfum and extraits blended in India." },
+    create: { name: "Mistora", slug: "mistora", country: "India", isFeatured: true, sortOrder: 0, description: "The Mistora house label: eau de parfum and extraits blended in India." },
   });
 
   const catIds = {};
@@ -95,9 +95,9 @@ export async function seedHouse(db) {
     const line = (a) => a.join(", ").toLowerCase();
     await db.product.create({
       data: {
-        name: `Aura ${name} ${conc} ${volumeMl}ml ${forWhom}`,
+        name: `Mistora ${name} ${conc} ${volumeMl}ml ${forWhom}`,
         slug,
-        sku: `AU-HSE-${String(101 + i)}`,
+        sku: `MS-HSE-${String(101 + i)}`,
         brandId: brand.id,
         categoryId: catIds[category],
         gender, price, mrp, costPrice: Math.round(price * 0.55),
@@ -116,10 +116,10 @@ export async function seedHouse(db) {
           `${volumeMl} ml ${conc.toLowerCase()} in a weighted glass flacon`,
         ],
         shortDescription: `${notesTop.join(", ")} on top, ${line(notesHeart)} at heart and a ${line(notesBase)} dry-down.`,
-        description: `<p><strong>Aura ${name}</strong> opens with ${line(notesTop)}, then settles into a heart of ${line(notesHeart)}. As it dries down, ${line(notesBase)} keep it close to skin for hours.</p><p>A ${family.toLowerCase()} ${conc.toLowerCase()} made for ${occasions.map((o) => o.toLowerCase()).join(" and ")}, blended in small batches by the Aura house. Delivered across India with Cash on Delivery.</p><ul><li>Concentration: ${concentration}</li><li>Longevity: ${longevity} · Projection: ${sillage}</li><li>Best season: ${season}</li><li>Volume: ${volumeMl} ml</li></ul>`,
-        tags: ["aura", family.toLowerCase(), conc.toLowerCase(), `perfume ${forWhom.toLowerCase()}`, ...notesHeart.map((n) => n.toLowerCase())].slice(0, 12),
+        description: `<p><strong>Mistora ${name}</strong> opens with ${line(notesTop)}, then settles into a heart of ${line(notesHeart)}. As it dries down, ${line(notesBase)} keep it close to skin for hours.</p><p>A ${family.toLowerCase()} ${conc.toLowerCase()} made for ${occasions.map((o) => o.toLowerCase()).join(" and ")}, blended in small batches by the Mistora house. Delivered across India with Cash on Delivery.</p><ul><li>Concentration: ${concentration}</li><li>Longevity: ${longevity} · Projection: ${sillage}</li><li>Best season: ${season}</li><li>Volume: ${volumeMl} ml</li></ul>`,
+        tags: ["mistora", family.toLowerCase(), conc.toLowerCase(), `perfume ${forWhom.toLowerCase()}`, ...notesHeart.map((n) => n.toLowerCase())].slice(0, 12),
         ratingAvg: 4.5 + (i % 5) / 10, ratingCount: 18 + i * 9, soldCount: 40 + ((i * 37) % 120),
-        images: { create: [{ url: M(img), width: 1600, height: 2000, blurData: BLUR[img] || null, alt: `Aura ${name} ${conc.toLowerCase()} bottle`, position: 0 }] },
+        images: { create: [{ url: M(img), width: 1600, height: 2000, blurData: BLUR[img] || null, alt: `Mistora ${name} ${conc.toLowerCase()} bottle`, position: 0 }] },
       },
     });
     made++;
@@ -140,5 +140,5 @@ export async function seedHouse(db) {
     const c = await db.collection.findUnique({ where: { slug }, select: { id: true, image: true } });
     if (c && isSeedArt(c.image)) await db.collection.update({ where: { id: c.id }, data: { image: M(img) } });
   }
-  console.log(`✓ Aura house catalogue (${made} new products), cinematic banners, category photos`);
+  console.log(`✓ Mistora house catalogue (${made} new products), cinematic banners, category photos`);
 }

@@ -1,4 +1,4 @@
-# Deploying Aura Perfumery (aurafragrance.in)
+# Deploying Mistora (mistoraperfume.com)
 
 Production runs on the shared AceCloud server **45.194.47.232** (Ubuntu 22.04, 2 vCPU, 8 GB, Noida),
 next to other sites. The host's **nginx** terminates HTTPS and proxies to the app container on
@@ -27,7 +27,7 @@ GitHub secrets**. Add them under *GitHub → Settings → Secrets and variables 
 `main` (or *Actions → CI / CD → Run workflow*). Every later push deploys automatically.
 
 Production starts with an **empty catalogue** (`SEED_DEMO=false`). Add products, photos, spray videos
-and cinematic banners in the admin panel (`https://admin.aurafragrance.in`).
+and cinematic banners in the admin panel (`https://admin.mistoraperfume.com`).
 
 ### Bulk media (optional)
 
@@ -37,7 +37,7 @@ Copy a `media/` folder (layout in `scripts/media.mjs`, prompts in `media/PROMPTS
 cd /opt/aura && docker compose --profile tools run --rm -v "$PWD/media:/app/media" migrate node scripts/media.mjs import
 ```
 
-## DNS (Namecheap → aurafragrance.in → Advanced DNS)
+## DNS (Namecheap → mistoraperfume.com → Advanced DNS)
 
 A records `@`, `www`, `admin` → `45.194.47.232`.
 
@@ -55,7 +55,7 @@ pull → migrate + seed → restart `web` → health check. Repo secrets:
 ## First-time HTTPS (after DNS points here)
 
 ```bash
-sudo certbot --nginx -d aurafragrance.in -d www.aurafragrance.in -d admin.aurafragrance.in --redirect
+sudo certbot --nginx -d mistoraperfume.com -d www.mistoraperfume.com -d admin.mistoraperfume.com --redirect
 ```
 
 ## Everyday commands (`sudo -iu aura`, then `cd /opt/aura`)

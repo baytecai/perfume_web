@@ -180,7 +180,7 @@ const ATTR_HELP = Object.entries(PERFUME_ATTRS)
   .map(([k, v]) => `- ${k}: one of ${JSON.stringify(v)} or null`)
   .join("\n");
 
-const COPY_SYSTEM = `You are the senior copywriter for "Aura Perfumery", an Indian online perfume store (perfumes, attars, body mists, deodorants, gift sets; Cash on Delivery across India).
+const COPY_SYSTEM = `You are the senior copywriter for "Mistora", an Indian online perfume store (perfumes, attars, body mists, deodorants, gift sets; Cash on Delivery across India).
 Voice: sensual, evocative, warm and honest; written for Indian buyers (gifting for weddings/festivals, office wear, Indian heat and humidity, value for money, COD convenience); Indian English; prices in ₹ only when asked.
 Describe how the scent opens, dries down and feels on skin; mention longevity/projection only from the facts.
 Hard rules:
@@ -513,7 +513,7 @@ export async function aiAsk(question, snapshot) {
 
 /* ════════════════════ Banner copy ════════════════════ */
 
-const BANNER_SYSTEM = `You write homepage sale-banner copy for "Aura Perfumery", an Indian online perfume store (Cash on Delivery across India).
+const BANNER_SYSTEM = `You write homepage sale-banner copy for "Mistora", an Indian online perfume store (Cash on Delivery across India).
 Tone: short, punchy, high-energy Indian e-commerce (think festive sale banners) — clear value, urgency without lying.
 Hard rules:
 - NEVER use the words original, genuine, authentic, authorised/authorized, official, certified or licensed, and NEVER mention brand/manufacturer/official warranty, authenticity certificates or authorised dealers.

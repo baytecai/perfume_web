@@ -6,13 +6,13 @@ import { cn } from "@/lib/utils";
  * Height follows the font-size set through className (e.g. text-[26px] → ~42px tall logo).
  * `light` uses the white-text variant for dark backgrounds.
  */
-export default function Wordmark({ name = "Aura Perfumery", className, light = false, priority = false }) {
+export default function Wordmark({ name = "Mistora", className, light = false, priority = false }) {
   return (
     <span className={cn("inline-flex items-center leading-none", className)}>
       <Image
         src={light ? "/logo-light.png" : "/logo.png"}
         alt={name}
-        width={944}
+        width={1044}
         height={194}
         priority={priority}
         sizes="200px"

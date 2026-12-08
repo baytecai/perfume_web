@@ -667,7 +667,7 @@ export function timeAgo(d) {
 }
 
 /**
- * usePathname() normalised to the app's /admin/* routes. On admin.aurafragrance.in the browser
+ * usePathname() normalised to the app's /admin/* routes. On admin.mistoraperfume.com the browser
  * shows clean paths (/orders) that the middleware rewrites to /admin/orders; nav highlighting and
  * URL-building code compare against /admin/*.
  */

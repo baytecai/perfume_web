@@ -45,7 +45,7 @@ const COLUMNS = [
 export default function Footer({ settings }) {
   const store = settings?.store || {};
   const free = settings?.shipping?.freeShippingAbove;
-  const name = store.name || "Aura Perfumery";
+  const name = store.name || "Mistora";
   const year = new Date().getFullYear();
   const socials = [
     ["Instagram", store.instagram],

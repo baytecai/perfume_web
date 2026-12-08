@@ -1,4 +1,4 @@
-# Aura Perfumery: aurafragrance.in
+# Mistora: mistoraperfume.com
 
 A perfume store (EDP, EDT, parfum, attars, roll-ons, body mists, deodorants, gift sets and more) built with Next.js 15 (App Router, JavaScript), PostgreSQL and Prisma. Every product page has a realistic spray demo (real spray video, or a photo-real mist from the nozzle of the product photo) and an AI-assisted admin panel powered by NVIDIA NIM.
 

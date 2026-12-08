@@ -123,7 +123,7 @@ function CategoryRow() {
 }
 
 export default function Header({ settings }) {
-  const storeName = settings?.store?.name || "Aura Perfumery";
+  const storeName = settings?.store?.name || "Mistora";
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);

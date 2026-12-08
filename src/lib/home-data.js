@@ -155,7 +155,7 @@ export const getHomeMerch = cache(
     const priceBands = buildBands(prices.map((p) => p.price));
 
     // Featured brand for the ad carousel: the biggest real brand (skip the house label).
-    const topBrand = brandTiles.find((b) => !/^aura-?(perfumery|select)?$/.test(b.slug) && b.count >= 3) || null;
+    const topBrand = brandTiles.find((b) => !/^mistora(-select)?$/.test(b.slug) && b.count >= 3) || null;
     const topBrandProducts = topBrand
       ? await db.product.findMany({
           where: { ...ACTIVE, brand: { slug: topBrand.slug }, images: { some: {} } },
@@ -278,7 +278,7 @@ export function buildBannerSlides(banners, merch) {
       badge: `UP TO ${merch.maxDiscount}% OFF`,
       title: "Luxury scents, everyday prices",
       sub: (() => {
-        const names = [...new Set(deals.slice(0, 8).map((d) => d.brand).filter((b) => b && !/aura|premium shopy/i.test(b)))].slice(0, 3);
+        const names = [...new Set(deals.slice(0, 8).map((d) => d.brand).filter((b) => b && !/mistora|premium shopy/i.test(b)))].slice(0, 3);
         return names.length ? `${names.join(", ")} & more` : "Top fragrances at their lowest prices";
       })(),
       href: "/perfumes?sale=1&sort=price-asc",
