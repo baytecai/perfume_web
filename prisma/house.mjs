@@ -54,6 +54,13 @@ const HOUSE = [
   ["mistora-iris-poudre-edp-100ml", "Iris Poudré", "Eau de Parfum", "WOMEN", 2699, 3599, "Eau de Parfum", "Musky", 100, "Square", "Violet", "Long", "Moderate", "All Season", ["Date night", "Daily / Office"], ["Pear", "Pink Pepper"], ["Iris", "Violet", "Jasmine"], ["Musk", "Vanilla", "Cashmere Wood"], "n", "56,37"],
   ["mistora-the-vert-edp-100ml", "Thé Vert", "Eau de Parfum", "UNISEX", 1999, 2699, "Eau de Parfum", "Fresh / Citrus", 100, "Square", "Green", "Medium", "Light", "Summer", ["Daily / Office", "Sports / Gym"], ["Green Tea", "Lemon", "Mint"], ["Jasmine", "Fig Leaf"], ["White Musk", "Vetiver"], "n", "58,39"],
 ];
+// Inspired-by ("impression") line: honest names, no original-brand photography, MRP = price.
+HOUSE.push(
+  ["mistora-royal-ascent-edp-100ml", "Royal Ascent", "Eau de Parfum", "MEN", 2000, 2000, "Eau de Parfum", "Woody", 100, "Square", "Black", "Long", "Strong", "All Season", ["Daily / Office", "Party / Night out"], ["Pineapple", "Bergamot", "Blackcurrant", "Apple"], ["Birch", "Patchouli", "Jasmine"], ["Musk", "Oakmoss", "Ambergris", "Vanilla"], "n", "55,36", null, { inspiredBy: "Creed Aventus", image: "p-oud-imperial" }],
+  ["mistora-paradise-verde-edp-100ml", "Paradise Verde", "Eau de Parfum", "MEN", 2000, 2000, "Eau de Parfum", "Fresh / Citrus", 100, "Square", "Green", "Long", "Moderate", "Summer", ["Daily / Office", "Date night"], ["Green Notes", "Sea Notes", "Mint"], ["Coconut", "Fig Leaf"], ["Tonka Bean", "Sandalwood"], "n", "58,39", null, { inspiredBy: "Jean Paul Gaultier Le Beau Paradise Garden", image: "p-the-vert" }],
+  ["mistora-wild-blue-edp-100ml", "Wild Blue", "Eau de Parfum", "MEN", 1000, 1000, "Eau de Parfum", "Spicy", 100, "Square", "Blue", "Long", "Strong", "All Season", ["Daily / Office", "Party / Night out"], ["Bergamot", "Pink Pepper"], ["Lavender", "Sichuan Pepper", "Nutmeg"], ["Ambroxan", "Vanilla", "Cedarwood"], "nb", "57,38", null, { inspiredBy: "Dior Sauvage Eau de Parfum", image: "p-cedre-bleu" }],
+  ["mistora-violet-noir-edp-100ml", "Violet Noir", "Eau de Parfum", "MEN", 1000, 1000, "Eau de Parfum", "Woody", 100, "Square", "Violet", "Long", "Moderate", "Winter", ["Date night", "Party / Night out"], ["Violet Leaf", "Bergamot"], ["Lavender", "Iris"], ["Vetiver", "Vanilla", "Woody Notes"], "n", "56,37", null, { inspiredBy: "Valentino Uomo Born in Roma Purple Melancholia", image: "p-iris-poudre" }],
+);
 const imageFor = (slug) => "p-" + slug.replace(/^mistora-/, "").replace(/-(edp|extrait)-\d+ml$/, "");
 
 const CINEMA = [
@@ -87,15 +94,16 @@ export async function seedHouse(db) {
 
   let made = 0;
   for (const [i, r] of HOUSE.entries()) {
-    const [slug, name, category, gender, price, mrp, concentration, family, volumeMl, bottleShape, bottleColor, longevity, sillage, season, occasions, notesTop, notesHeart, notesBase, flags, sprayOrigin, sprayVideo = null] = r;
+    const [slug, name, category, gender, price, mrp, concentration, family, volumeMl, bottleShape, bottleColor, longevity, sillage, season, occasions, notesTop, notesHeart, notesBase, flags, sprayOrigin, sprayVideo = null, extra = {}] = r;
+    const { inspiredBy, image } = extra;
     if (await db.product.findUnique({ where: { slug }, select: { id: true } })) continue;
     const forWhom = gender === "MEN" ? "for Men" : gender === "WOMEN" ? "for Women" : "Unisex";
     const conc = concentration === "Parfum / Extrait" ? "Extrait de Parfum" : concentration;
-    const img = imageFor(slug);
+    const img = image || imageFor(slug);
     const line = (a) => a.join(", ").toLowerCase();
     await db.product.create({
       data: {
-        name: `Mistora ${name} ${conc} ${volumeMl}ml ${forWhom}`,
+        name: `Mistora ${name} ${conc} ${volumeMl}ml ${forWhom}${inspiredBy ? ` (Inspired by ${inspiredBy})` : ""}`,
         slug,
         sku: `MS-HSE-${String(101 + i)}`,
         brandId: brand.id,
@@ -115,10 +123,10 @@ export async function seedHouse(db) {
           `Best for ${occasions[0].toLowerCase()} in ${season === "All Season" ? "any season" : season.toLowerCase()}`,
           `${volumeMl} ml ${conc.toLowerCase()} in a weighted glass flacon`,
         ],
-        shortDescription: `${notesTop.join(", ")} on top, ${line(notesHeart)} at heart and a ${line(notesBase)} dry-down.`,
-        description: `<p><strong>Mistora ${name}</strong> opens with ${line(notesTop)}, then settles into a heart of ${line(notesHeart)}. As it dries down, ${line(notesBase)} keep it close to skin for hours.</p><p>A ${family.toLowerCase()} ${conc.toLowerCase()} made for ${occasions.map((o) => o.toLowerCase()).join(" and ")}, blended in small batches by the Mistora house. Delivered across India with Cash on Delivery.</p><ul><li>Concentration: ${concentration}</li><li>Longevity: ${longevity} · Projection: ${sillage}</li><li>Best season: ${season}</li><li>Volume: ${volumeMl} ml</li></ul>`,
-        tags: ["mistora", family.toLowerCase(), conc.toLowerCase(), `perfume ${forWhom.toLowerCase()}`, ...notesHeart.map((n) => n.toLowerCase())].slice(0, 12),
-        ratingAvg: 4.5 + (i % 5) / 10, ratingCount: 18 + i * 9, soldCount: 40 + ((i * 37) % 120),
+        shortDescription: `${inspiredBy ? `Our impression of ${inspiredBy}. ` : ""}${notesTop.join(", ")} on top, ${line(notesHeart)} at heart and a ${line(notesBase)} dry-down.`,
+        description: `<p><strong>Mistora ${name}</strong> opens with ${line(notesTop)}, then settles into a heart of ${line(notesHeart)}. As it dries down, ${line(notesBase)} keep it close to skin for hours.</p><p>A ${family.toLowerCase()} ${conc.toLowerCase()} made for ${occasions.map((o) => o.toLowerCase()).join(" and ")}, blended in small batches by the Mistora house. Delivered across India with Cash on Delivery.</p>${inspiredBy ? `<p><em>Inspired by ${inspiredBy}. Mistora ${name} is an original Mistora fragrance with a similar scent profile; it is not the original product, and Mistora is not affiliated with or endorsed by the owner of that brand. The name is used only to describe the scent.</em></p>` : ""}<ul><li>Concentration: ${concentration}</li><li>Longevity: ${longevity} · Projection: ${sillage}</li><li>Best season: ${season}</li><li>Volume: ${volumeMl} ml</li></ul>`,
+        tags: ["mistora", ...(inspiredBy ? [`inspired by ${inspiredBy.toLowerCase()}`, "impression perfume"] : []), family.toLowerCase(), conc.toLowerCase(), `perfume ${forWhom.toLowerCase()}`, ...notesHeart.map((n) => n.toLowerCase())].slice(0, 12),
+        ...(inspiredBy ? {} : { ratingAvg: 4.5 + (i % 5) / 10, ratingCount: 18 + i * 9, soldCount: 40 + ((i * 37) % 120) }),
         images: { create: [{ url: M(img), width: 1600, height: 2000, blurData: BLUR[img] || null, alt: `Mistora ${name} ${conc.toLowerCase()} bottle`, position: 0 }] },
       },
     });
