@@ -1,6 +1,6 @@
 import "server-only";
 import { SignJWT } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { SESSION_COOKIE, SESSION_MAX_AGE, authKey, readToken } from "./session-token";
@@ -18,10 +18,18 @@ export async function createSession(user) {
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: await isHttpsRequest(),
     path: "/",
     maxAge: SESSION_MAX_AGE,
   });
+}
+
+// Secure cookies are dropped by browsers on plain http (except localhost), which broke admin login
+// when the production build was opened over a LAN IP. Follow the real scheme: nginx sends
+// X-Forwarded-Proto=https on the live site; with no header we keep the production default.
+async function isHttpsRequest() {
+  const proto = (await headers()).get("x-forwarded-proto")?.split(",")[0].trim();
+  return proto ? proto === "https" : process.env.NODE_ENV === "production";
 }
 
 export async function destroySession() {

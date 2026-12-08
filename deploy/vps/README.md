@@ -1,6 +1,6 @@
 # Deploying Mistora (mistoraperfume.com)
 
-Production runs on the shared AceCloud server **45.194.47.232** (Ubuntu 22.04, 2 vCPU, 8 GB, Noida),
+Production runs on the server **103.181.21.150**,
 next to other sites. The host's **nginx** terminates HTTPS and proxies to the app container on
 `127.0.0.1:3610`; the app's own stack (`docker-compose.yml`: Next.js `web` + Postgres `db`) never
 listens publicly.
@@ -39,7 +39,7 @@ cd /opt/aura && docker compose --profile tools run --rm -v "$PWD/media:/app/medi
 
 ## DNS (Namecheap → mistoraperfume.com → Advanced DNS)
 
-A records `@`, `www`, `admin` → `45.194.47.232`.
+A records `@`, `www`, `admin` → `103.181.21.150`.
 
 ## Deploys
 
@@ -48,7 +48,7 @@ pull → migrate + seed → restart `web` → health check. Repo secrets:
 
 | Secret | Value |
 |---|---|
-| `VPS_HOST` | `45.194.47.232` |
+| `VPS_HOST` | `103.181.21.150` |
 | `VPS_USER` | `aura` |
 | `VPS_SSH_KEY` | private key whose public half is in `/home/aura/.ssh/authorized_keys` |
 
