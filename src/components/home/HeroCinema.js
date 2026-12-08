@@ -124,7 +124,7 @@ function Carousel({ slides }) {
                   preload={k === 0 ? "auto" : "metadata"}
                   onTimeUpdate={(e) => active && e.currentTarget.duration && setProgress(e.currentTarget.currentTime / e.currentTarget.duration)}
                   onEnded={() => active && n > 1 && !paused && go(i + 1)}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute inset-0 h-full w-full object-cover object-[68%_50%] md:object-center"
                 />
               )}
             </div>

@@ -46,3 +46,6 @@ media/*
 
 # local reference recordings
 *.webm
+
+# Gemini originals (cleaned, web-optimised copies live in public/media/aura)
+public/images/

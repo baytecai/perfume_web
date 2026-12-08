@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { perfumeSvg, sceneSvg } from "./perfume-art.mjs";
+import { seedHouse } from "./house.mjs";
 
 const db = new PrismaClient();
 const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || "./storage/uploads");
@@ -117,6 +118,7 @@ async function main() {
   await db.coupon.upsert({ where: { code: "SCENT200" }, update: {}, create: { code: "SCENT200", description: "Flat ₹200 off on orders above ₹1,999", type: "FLAT", value: 200, minOrder: 1999 } });
   console.log(demo ? "✓ demo catalog + WELCOME10 / SCENT200 coupons" : "✓ coupons (demo catalog skipped)");
   if (demo) await aimDemoNozzles();
+  await seedHouse(db);
 }
 
 /**
