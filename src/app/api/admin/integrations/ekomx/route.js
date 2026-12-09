@@ -1,0 +1,79 @@
+import { z } from "zod";
+import { adminRoute, readJson } from "@/lib/admin-api";
+import { ok, rateLimit } from "@/lib/api";
+import { db } from "@/lib/db";
+import { ORDER_TARGETS, getEkomxConfig, normalizeBaseUrl, removeToken, saveConnection, saveEkomxConfig, tokenStatus, verifyConnection } from "@/lib/ekomx";
+import { readSecret } from "@/lib/secrets";
+
+/** Connection, settings and last sync. The token itself never leaves the server. */
+async function status() {
+  const [token, config, linked] = await Promise.all([tokenStatus(), getEkomxConfig(), db.order.count({ where: { ekomxOrderId: { not: null } } })]);
+  return { connected: Boolean(token && !token.unreadable), token, config, linkedOrders: linked, cronConfigured: Boolean(process.env.CRON_SECRET), targets: ORDER_TARGETS };
+}
+
+export const GET = adminRoute(async () => ok(await status()));
+
+/** Connect: { baseUrl, token } — verified against EkomX (orders + products scopes) before it is stored. */
+export const PUT = adminRoute(
+  async (req, { user }) => {
+    rateLimit(`ekomx-connect:${user.id}`, 6, 60_000);
+    const { baseUrl, token } = await readJson(req, z.object({ baseUrl: z.string().trim().min(8).max(300), token: z.string().trim().min(16).max(500) }));
+    const scopes = await saveConnection(baseUrl, token, user.email);
+    return ok({ ...(await status()), scopes });
+  },
+  { role: "ADMIN" }
+);
+
+const code = z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{1,12}$/, "Status codes are short letters, e.g. IT");
+const configSchema = z.object({
+  baseUrl: z.string().trim().min(8).max(300).optional(),
+  autoSync: z.boolean().optional(),
+  autoStatus: z.boolean().optional(),
+  autoProducts: z.boolean().optional(),
+  syncPrice: z.boolean().optional(),
+  syncStock: z.boolean().optional(),
+  matchBy: z.enum(["orderNumber", "serialNo", "none"]).optional(),
+  statusMap: z.record(code, z.enum(ORDER_TARGETS)).refine((m) => Object.keys(m).length <= 30, "Too many status rules").optional(),
+});
+
+/** Save toggles / matching / status rules. Changing the base URL re-verifies the stored token. */
+export const PATCH = adminRoute(
+  async (req, { user }) => {
+    const patch = await readJson(req, configSchema);
+    if (patch.baseUrl) {
+      const cur = await getEkomxConfig();
+      if (patch.baseUrl !== cur.baseUrl) {
+        const t = await readSecret("ekomx_token");
+        if (t?.value) {
+          await saveConnection(patch.baseUrl, t.value, user.email);
+        } else {
+          patch.baseUrl = normalizeBaseUrl(patch.baseUrl);
+        }
+      }
+    }
+    await saveEkomxConfig(patch);
+    return ok(await status());
+  },
+  { role: "ADMIN" }
+);
+
+/** { action: "test" } → re-check both scopes with the stored token. */
+export const POST = adminRoute(
+  async (req, { user }) => {
+    rateLimit(`ekomx-test:${user.id}`, 6, 60_000);
+    await readJson(req, z.object({ action: z.literal("test") }));
+    const [cfg, t] = await Promise.all([getEkomxConfig(), readSecret("ekomx_token")]);
+    if (!t?.value) return ok({ ...(await status()), scopes: null });
+    return ok({ ...(await status()), scopes: await verifyConnection(cfg.baseUrl, t.value) });
+  },
+  { role: "ADMIN" }
+);
+
+/** Disconnect: removes the token. Links on orders stay so history is kept. */
+export const DELETE = adminRoute(
+  async () => {
+    await removeToken();
+    return ok(await status());
+  },
+  { role: "ADMIN" }
+);

@@ -301,6 +301,12 @@ model Order {
   notes          String?
   riskScore      Int?
   riskReason     String?
+  /// EkomX marketplace order this order is linked to (EkomX's own numeric id)
+  ekomxOrderId   Int?          @unique
+  /// last EkomX status code seen (IT, OFD, DL, …)
+  ekomxStatus    String?
+  ekomxTrackingUrl String?
+  ekomxSyncedAt  DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   items          OrderItem[]

@@ -64,6 +64,7 @@ export default async function OrderPage({ params }) {
     ...order,
     createdAt: order.createdAt.toISOString(),
     updatedAt: order.updatedAt.toISOString(),
+    ekomxSyncedAt: order.ekomxSyncedAt?.toISOString() ?? null,
     events: order.events.map((e) => ({ ...e, createdAt: e.createdAt.toISOString() })),
     shipment: order.shipment && JSON.parse(JSON.stringify(order.shipment)),
   };

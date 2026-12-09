@@ -13,6 +13,7 @@ import { api } from "../fetcher";
 import { Card, CopyButton, Field, Modal, OrderStatusPill, PageHeader, PAYMENT_TONE, Pill, RiskPill, Spinner, fmtDate, TimeAgo } from "../ui";
 import ShipModal from "../shipping/ShipModal";
 import { ShipmentCard, TrackingTimeline, isActiveShipment } from "../shipping/ShipmentPanel";
+import EkomxOrderCard from "../ekomx/EkomxOrderCard";
 
 const ACTION_META = {
   CANCELLED: { label: "Cancel order", icon: Ban, cls: "a-btn-danger" },
@@ -408,6 +409,8 @@ export default function OrderDetail({ order: o, history, allowed, storeName }) {
               </button>
             )}
           </Card>
+
+          <EkomxOrderCard order={o} />
 
           <Card title="COD risk" icon={ShieldAlert}>
             <div className="flex items-center gap-3">

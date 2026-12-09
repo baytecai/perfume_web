@@ -68,3 +68,17 @@ sudo certbot --nginx -d mistoraperfume.com -d www.mistoraperfume.com -d admin.mi
 | Last deploy output | `tail -100 deploy.log` |
 | Backup DB | `docker compose exec -T db pg_dump -U aura -d aura --no-owner \| gzip > backups/db-$(date +%F).sql.gz` |
 | Restore DB | `gunzip -c backups/db-XXXX.sql.gz \| docker compose exec -T db psql -U aura -d aura` |
+
+## EkomX integration (Admin → EkomX)
+
+EkomX's seller API is read-only: the store reads orders, shipment tracking and the catalogue from it. The token, base URL, matching rule, status rules and toggles are all managed in **Admin → EkomX**. The token is stored encrypted in the database, not in `.env`.
+
+One-time server setup (`sudo -iu aura`, then `cd /opt/aura`):
+
+1. Add a cron secret (skip if `grep CRON_SECRET .env` already shows one) and recreate the web container so it reads it:
+   `echo "CRON_SECRET=$(openssl rand -hex 32)" >> .env && docker compose up -d web`
+2. Schedule the sync every 15 minutes:
+   `(crontab -l 2>/dev/null; echo '*/15 * * * * curl -sS -m 170 -X POST -H "Authorization: Bearer $(grep -E ^CRON_SECRET= /opt/aura/.env | cut -d= -f2-)" http://127.0.0.1:3610/api/cron/ekomx >> /opt/aura/ekomx-cron.log 2>&1') | crontab -`
+3. Check it: run the same curl by hand; it returns `{"skipped":"not connected"}` until a token is added in the admin.
+
+Then in **Admin → EkomX**: paste the base URL and seller token → *Verify & connect* (both scopes should show a tick), choose how EkomX's WooCommerce order id maps to our orders, and review the catalogue tab. Tokens expire after 90 days; the page warns 14 days before.

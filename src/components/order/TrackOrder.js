@@ -124,6 +124,14 @@ export default function TrackOrder({ initialOrderNumber = "" }) {
               {result.trackingNumber && (
                 <p className="mt-4 text-[13px] text-bone-2">
                   {result.courier || "Courier"} · AWB <span className="font-mono text-bone">{result.trackingNumber}</span>
+                  {result.trackingUrl && (
+                    <>
+                      {" · "}
+                      <a href={result.trackingUrl} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">
+                        Track shipment
+                      </a>
+                    </>
+                  )}
                 </p>
               )}
               <div className="mt-6">
