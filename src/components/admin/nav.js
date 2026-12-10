@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, SprayCan, Sparkles, FileSpreadsheet, Boxes, ShoppingBag, Users, Star, TicketPercent, Gem, FolderTree,
-  Layers, GalleryHorizontalEnd, Mail, Newspaper, Settings, ScrollText, Plus, Network,
+  Layers, GalleryHorizontalEnd, Mail, Newspaper, Settings, ScrollText, Plus, Network, ImagePlus,
 } from "lucide-react";
 
 /** Sidebar groups. `badge` keys map to counts supplied by the layout. */
@@ -14,6 +14,7 @@ export const NAV = [
     items: [
       { href: "/admin/products", label: "Products", icon: SprayCan, keys: "g p" },
       { href: "/admin/ai-studio", label: "AI Studio", icon: Sparkles, accent: true },
+      { href: "/admin/ai-images", label: "AI Images", icon: ImagePlus, accent: true },
       { href: "/admin/import", label: "Bulk Import", icon: FileSpreadsheet },
       { href: "/admin/inventory", label: "Inventory", icon: Boxes, badge: "lowStock" },
       { href: "/admin/brands", label: "Brands", icon: Gem },

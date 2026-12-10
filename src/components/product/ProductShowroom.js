@@ -191,6 +191,11 @@ export default function ProductShowroom({ images = [], alt, badge, format, famil
           ))}
         </div>
       )}
+      {cover?.aiImage && (
+        <p className="mt-3 text-[12px] leading-relaxed text-bone-2/80">
+          Image for illustration only. Bottle design, packaging and colour of the product you receive may differ.
+        </p>
+      )}
     </div>
   );
 }

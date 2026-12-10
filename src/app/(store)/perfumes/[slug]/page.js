@@ -119,7 +119,7 @@ export default async function ProductPage({ params }) {
     image: p.images[0]?.url || null,
     offer: offerText || null,
   };
-  const images = p.images.map((i) => ({ url: i.url, alt: i.alt, blurData: i.blurData, width: i.width, height: i.height }));
+  const images = p.images.map((i) => ({ url: i.url, alt: i.alt, blurData: i.blurData, width: i.width, height: i.height, aiImage: i.aiImage }));
 
   const extraSpecs =
     p.specs && typeof p.specs === "object" && !Array.isArray(p.specs)

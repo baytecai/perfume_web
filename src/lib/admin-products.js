@@ -129,6 +129,7 @@ export const imageInput = z.object({
   width: optInt,
   height: optInt,
   blurData: optStr(4000),
+  aiImage: z.boolean().optional(),
 });
 
 export const productInput = z
@@ -170,7 +171,7 @@ export const productInput = z
     notesHeart: strArr(12, 40),
     notesBase: strArr(12, 40),
     shelfLife: optStr(120),
-    sprayVideo: z.preprocess((v) => (v === undefined ? undefined : String(v ?? "").trim() || null), z.string().max(500).regex(/^\/uploads\/|^https:\/\//, "Upload the video or use an https link").nullable().optional()),
+    sprayVideo: z.preprocess((v) => (v === undefined ? undefined : String(v ?? "").trim() || null), z.string().max(500).regex(/^\/(uploads|media)\/|^https:\/\//, "Upload the video or use an https link").nullable().optional()),
     sprayOrigin: z.preprocess((v) => (v === undefined ? undefined : String(v ?? "").trim() || null), z.string().regex(/^\d{1,3},\d{1,3}$/).nullable().optional()),
     weightGrams: optInt,
     specs: z
@@ -249,6 +250,7 @@ export async function saveProduct(data, id) {
     width: im.width ?? null,
     height: im.height ?? null,
     blurData: im.blurData ?? null,
+    aiImage: Boolean(im.aiImage),
     position: i,
   }));
   const validCollections = collectionIds.length

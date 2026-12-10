@@ -42,6 +42,7 @@ export const IMPORT_FIELDS = [
   { key: "shelfLife", label: "Shelf life", group: "Specs", syn: ["expiry", "best before", "shelf life months"] },
   { key: "weightGrams", label: "Weight (g)", group: "Specs", syn: ["weight", "weight g", "weight gm", "grams"] },
   { key: "images", label: "Images (| URLs)", group: "Media & flags", syn: ["image", "image urls", "image url", "image src", "photos", "pictures", "photo", "img"] },
+  { key: "aiImages", label: "AI-generated images (yes/no)", group: "Media & flags", syn: ["ai images", "ai image", "ai generated images", "illustration"] },
   { key: "isFeatured", label: "Featured", group: "Media & flags", syn: ["featured", "is featured"] },
   { key: "isNewArrival", label: "New arrival", group: "Media & flags", syn: ["new arrival", "new", "is new"] },
   { key: "isBestSeller", label: "Best seller", group: "Media & flags", syn: ["best seller", "bestseller", "is bestseller"] },

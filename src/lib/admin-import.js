@@ -109,6 +109,7 @@ export function normaliseRow(raw, warnings) {
   }
   out._category = r.category || null;
   out._images = parseList(r.images);
+  out._aiImages = parseBool(r.aiImages) === true;
   return out;
 }
 
@@ -118,7 +119,7 @@ function existingToInput(p) {
     ...p,
     brandId: p.brandId,
     categoryId: p.categoryId,
-    images: p.images.map((im) => ({ url: im.url, alt: im.alt, width: im.width, height: im.height, blurData: im.blurData })),
+    images: p.images.map((im) => ({ url: im.url, alt: im.alt, width: im.width, height: im.height, blurData: im.blurData, aiImage: im.aiImage })),
     collectionIds: p.collections.map((c) => c.collectionId),
   };
 }
@@ -126,12 +127,12 @@ function existingToInput(p) {
 async function resolveCategory(name, cache) {
   const key = name.toLowerCase();
   if (cache.has(key)) return cache.get(key);
-  let cat = await db.category.findFirst({ where: { name: { equals: name, mode: "insensitive" } }, select: { id: true } });
-  if (!cat) {
-    let slug = slugify(name) || "category";
-    if (await db.category.findUnique({ where: { slug }, select: { id: true } })) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
-    cat = await db.category.create({ data: { name: name.slice(0, 80), slug }, select: { id: true } });
-  }
+  // match by name or by slug ("Eau de Cologne" and "eau-de-cologne" are the same category)
+  const slug = slugify(name) || "category";
+  let cat =
+    (await db.category.findUnique({ where: { slug }, select: { id: true } })) ||
+    (await db.category.findFirst({ where: { name: { equals: name, mode: "insensitive" } }, select: { id: true } }));
+  if (!cat) cat = await db.category.create({ data: { name: name.slice(0, 80), slug }, select: { id: true } });
   cache.set(key, cat.id);
   return cat.id;
 }
@@ -171,7 +172,7 @@ export async function importRow(raw, options, ctx) {
   const warnings = [];
   try {
     const row = normaliseRow(raw, warnings);
-    const { _category, _images, ...provided } = row;
+    const { _category, _images, _aiImages, ...provided } = row;
 
     let existing = null;
     if (provided.sku) {
@@ -198,7 +199,7 @@ export async function importRow(raw, options, ctx) {
     if (_category) data.categoryId = await resolveCategory(_category, ctx.categories);
     if (_images.length) {
       const imgs = await resolveImages(_images, { download: options.downloadImages }, warnings);
-      if (imgs.length) data.images = imgs;
+      if (imgs.length) data.images = _aiImages ? imgs.map((im) => ({ ...im, aiImage: true })) : imgs;
     }
     if (!data.images) data.images = [];
 
