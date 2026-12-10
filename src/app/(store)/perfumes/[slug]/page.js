@@ -15,6 +15,9 @@ import { ProductRail } from "@/components/product/ProductGrid";
 import { Breadcrumbs } from "@/components/listing/ListingHero";
 import { sanitizeHtml, stripTags } from "@/components/product/sanitize";
 
+/** "Brand Name", without repeating the brand when the name already starts with it. */
+const fullName = (p) => (p.name.toLowerCase().startsWith(p.brand.name.toLowerCase()) ? p.name : `${p.brand.name} ${p.name}`);
+
 async function load(slug) {
   try {
     return await getProductBySlug(slug);
@@ -30,12 +33,12 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await load(slug);
   if (!p) return { title: "Perfume not found", robots: { index: false } };
-  const title = p.seoTitle || `${p.brand.name} ${p.name}${p.modelNumber ? ` (${p.modelNumber})` : ""}`;
+  const title = p.seoTitle || `${fullName(p)}${p.modelNumber ? ` (${p.modelNumber})` : ""}`;
   const description =
     p.seoDesc ||
     p.shortDescription ||
     stripTags(p.description).slice(0, 155) ||
-    `Buy the ${p.brand.name} ${p.name} online in India at the best price. Cash on Delivery and easy 7-day returns.`;
+    `Buy the ${fullName(p)} online in India at the best price. Cash on Delivery and easy 7-day returns.`;
   const img = p.images[0];
   return {
     title,
@@ -163,7 +166,7 @@ export default async function ProductPage({ params }) {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${url}#product`,
-    name: `${p.brand.name} ${p.name}`,
+    name: fullName(p),
     url,
     image: p.images.map((i) => abs(i.url)),
     description: p.shortDescription || stripTags(p.description).slice(0, 500) || undefined,
@@ -265,7 +268,7 @@ export default async function ProductPage({ params }) {
           <div className="lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:self-start">
             <ProductShowroom
               images={images}
-              alt={`${p.brand.name} ${p.name}`}
+              alt={fullName(p)}
               format={p.format}
               sprayVideo={p.sprayVideo}
               sprayOrigin={p.sprayOrigin}

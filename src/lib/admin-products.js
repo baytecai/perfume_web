@@ -233,7 +233,8 @@ export async function saveProduct(data, id) {
   const existing = id ? await db.product.findUnique({ where: { id }, select: { id: true, slug: true, sku: true } }) : null;
   if (id && !existing) throw new HttpError(404, "Product not found");
 
-  const slug = await uniqueSlug(data.slug || `${brandName || ""} ${data.name}`, id);
+  const withBrand = brandName && !data.name.toLowerCase().startsWith(brandName.toLowerCase()) ? `${brandName} ${data.name}` : data.name;
+  const slug = await uniqueSlug(data.slug || withBrand, id);
   let sku = data.sku ? data.sku.toUpperCase() : existing?.sku || (await generateSku(brandName));
   if (data.sku) {
     const clash = await db.product.findFirst({ where: { sku, ...(id ? { NOT: { id } } : {}) }, select: { id: true } });
@@ -246,7 +247,7 @@ export async function saveProduct(data, id) {
 
   const imgRows = images.map((im, i) => ({
     url: im.url,
-    alt: im.alt || `${brandName || ""} ${data.name}`.trim(),
+    alt: im.alt || withBrand,
     width: im.width ?? null,
     height: im.height ?? null,
     blurData: im.blurData ?? null,
