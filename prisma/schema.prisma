@@ -309,6 +309,9 @@ model Order {
   ekomxStatus    String?
   ekomxTrackingUrl String?
   ekomxSyncedAt  DateTime?
+  /// last failure sending this order to EkomX (cleared on success)
+  ekomxPushError String?
+  ekomxPushAttempts Int        @default(0)
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   items          OrderItem[]

@@ -71,7 +71,7 @@ sudo certbot --nginx -d mistoraperfume.com -d www.mistoraperfume.com -d admin.mi
 
 ## EkomX integration (Admin → EkomX)
 
-EkomX's seller API is read-only: the store reads orders, shipment tracking and the catalogue from it. The token, base URL, matching rule, status rules and toggles are all managed in **Admin → EkomX**. The token is stored encrypted in the database, not in `.env`.
+The store sends its orders to EkomX for fulfilment (API base https://api.ekomx.com/v1) and reads orders, shipment tracking and the catalogue back from it. The token, base URL, matching rule, status rules and toggles are all managed in **Admin → EkomX**. The token is stored encrypted in the database, not in `.env`.
 
 One-time server setup (`sudo -iu aura`, then `cd /opt/aura`):
 
@@ -82,3 +82,12 @@ One-time server setup (`sudo -iu aura`, then `cd /opt/aura`):
 3. Check it: run the same curl by hand; it returns `{"skipped":"not connected"}` until a token is added in the admin.
 
 Then in **Admin → EkomX**: paste the base URL and seller token → *Verify & connect* (both scopes should show a tick), choose how EkomX's WooCommerce order id maps to our orders, and review the catalogue tab. Tokens expire after 90 days; the page warns 14 days before.
+
+**Sending orders to EkomX** (seller key with `orders:write` and `orders:cancel`):
+1. Register the store as a seller on EkomX and finish KYC. EkomX then issues keys in the seller dashboard (Developer integrations).
+2. Test first: create a **sandbox key**, click *Use sandbox* on the Connection tab, paste the key, *Verify & connect*. Sandbox test SKUs from EkomX can be used on a test order.
+3. Turn on **Send store orders to EkomX** and choose *After I confirm the order* (recommended) or *As soon as it is placed*. COD orders can go straight away; online orders only after payment is confirmed.
+4. Every product SKU must match the SKU on EkomX; a wrong SKU shows as an error on the order page and in the sync result.
+5. Prices sent to EkomX include the discount and shipping/COD fees spread over the items, so the amount EkomX collects on COD equals the store order total.
+6. Go live: replace the key with a production key and click *Use production*. Cancelling a store order also cancels it on EkomX when it has not been dispatched; otherwise the order page shows why.
+On each order page, **Send to EkomX** sends one order immediately; sending twice is safe (EkomX keeps one order per order number).

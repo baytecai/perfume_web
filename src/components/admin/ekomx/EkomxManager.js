@@ -110,6 +110,7 @@ function Connection({ st, setSt, isAdmin }) {
     for (const [k, v] of rules) if (k.trim()) statusMap[k.trim().toUpperCase()] = v;
     const r = await call("save", BASE, "PATCH", {
       autoSync: cfg.autoSync, autoStatus: cfg.autoStatus, autoProducts: cfg.autoProducts, syncPrice: cfg.syncPrice, syncStock: cfg.syncStock, matchBy: cfg.matchBy, statusMap,
+      pushOrders: cfg.pushOrders, pushWhen: cfg.pushWhen, pushCancel: cfg.pushCancel,
     }, "EkomX settings saved");
     if (r) apply(r);
   }
@@ -166,10 +167,16 @@ function Connection({ st, setSt, isAdmin }) {
           ) : isAdmin ? (
             <form method="post" onSubmit={connect} className="space-y-3">
               <p className="text-[12px] text-mute">
-                EkomX issues a <b>seller token</b> for this store with the scopes <span className="font-mono">orders:read</span> and <span className="font-mono">products:read</span>. Paste it here: it is checked with EkomX, then stored encrypted. Use the test-environment URL EkomX gave you until their production API is live.
+                Create a key in the EkomX seller dashboard (Developer integrations) with <span className="font-mono">orders:read</span>, <span className="font-mono">products:read</span>, <span className="font-mono">orders:write</span> and <span className="font-mono">orders:cancel</span>. Paste it here: it is checked with EkomX, then stored encrypted. Test first with a <b>sandbox key</b> and the sandbox URL; switch to the production URL and a live key when the seller account is approved.
               </p>
-              <Field label="Base URL" hint="Ends with /api/v1/integrations">
+              <Field label="Base URL" hint={<>Production <span className="font-mono">{st.bases?.production}</span> · Sandbox <span className="font-mono">{st.bases?.sandbox}</span></>}>
                 <input className="a-input w-full font-mono" value={form.baseUrl} onChange={(e) => setForm((f) => ({ ...f, baseUrl: e.target.value }))} required />
+                {st.bases && (
+                  <span className="mt-1.5 flex gap-1.5">
+                    <button type="button" className="a-btn a-btn-sm a-btn-ghost" onClick={() => setForm((f) => ({ ...f, baseUrl: st.bases.production }))}>Use production</button>
+                    <button type="button" className="a-btn a-btn-sm a-btn-ghost" onClick={() => setForm((f) => ({ ...f, baseUrl: st.bases.sandbox }))}>Use sandbox</button>
+                  </span>
+                )}
               </Field>
               <Field label="API token">
                 <div className="relative">
@@ -229,6 +236,17 @@ function Connection({ st, setSt, isAdmin }) {
               <Toggle checked={cfg.syncPrice} onChange={toggle("syncPrice")} label="Catalogue: price" hint="Take the selling price from EkomX (MRP is raised if needed)." />
               <Toggle checked={cfg.autoProducts} onChange={toggle("autoProducts")} label="Apply catalogue on schedule" hint="Otherwise review and apply from the Catalogue tab." />
             </div>
+
+            <div className="space-y-3 rounded-xl border border-line p-3">
+              <Toggle checked={cfg.pushOrders} onChange={toggle("pushOrders")} label="Send store orders to EkomX" hint="The scheduled job sends each eligible order (customer, address, items by SKU) and links it, so EkomX can ship it. Needs orders:write. Every product's SKU must match its SKU on EkomX." />
+              <Field label="Send orders" hint="COD orders can be sent straight away; online-paid orders are sent only after the payment is confirmed.">
+                <select className="a-input" value={cfg.pushWhen} disabled={!cfg.pushOrders} onChange={(e) => setCfg((c) => ({ ...c, pushWhen: e.target.value }))}>
+                  <option value="CONFIRMED">After I confirm the order in admin (recommended)</option>
+                  <option value="PENDING">As soon as the order is placed</option>
+                </select>
+              </Field>
+              <Toggle checked={cfg.pushCancel} onChange={toggle("pushCancel")} label="Cancel on EkomX when cancelled here" hint="Needs orders:cancel. EkomX cancels only orders not yet dispatched." />
+            </div>
           </fieldset>
         </Card>
       </div>
@@ -237,6 +255,8 @@ function Connection({ st, setSt, isAdmin }) {
         <Card title="Sync" icon={RefreshCw}>
           <div className="space-y-3 text-[12.5px]">
             <Row k="Linked orders" v={st.linkedOrders} />
+            <Row k="Sending orders" v={cfg.pushOrders ? <Pill tone="lume">{cfg.pushWhen === "PENDING" ? "On placing" : "After confirming"}</Pill> : <Pill>Off</Pill>} />
+            {st.pushFailed > 0 && <Row k="Orders with an EkomX error" v={<Pill tone="gold">{st.pushFailed}</Pill>} />}
             <Row k="Orders synced" v={st.config.lastOrderSync ? fmtDate(st.config.lastOrderSync, true) : "never"} />
             <Row k="Catalogue applied" v={st.config.lastProductSync ? fmtDate(st.config.lastProductSync, true) : "never"} />
             <Row k="Scheduler" v={!st.cronConfigured ? <Pill tone="gold">CRON_SECRET not set</Pill> : cfg.autoSync ? <Pill tone="lume">Every 15 min</Pill> : <Pill>Off</Pill>} />
@@ -285,8 +305,15 @@ function Summary({ s }) {
   if (!s) return null;
   const o = s.orders;
   const p = s.products;
+  const u = s.pushed;
   return (
     <ul className="mt-1 space-y-0.5 text-mute">
+      {u && (
+        <li>
+          Sent to EkomX: {u.sent}{u.failed ? ` · ${u.failed} failed` : ""}{u.cancelled ? ` · ${u.cancelled} cancelled on EkomX` : ""}
+          {u.errors?.map((e) => <div key={e} className="text-danger">{e}</div>)}
+        </li>
+      )}
       {o && (
         <li>
           Orders: {o.fetched} read · {o.matched} matched{o.linked ? ` · ${o.linked} newly linked` : ""} · {o.tracking} tracking updates · {o.statusMoved} status moves · {o.unmatched} not in this store

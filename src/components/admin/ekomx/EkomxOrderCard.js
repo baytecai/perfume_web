@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ExternalLink, Link2, Network, Unlink } from "lucide-react";
+import { Ban, ExternalLink, Link2, Network, Send, Unlink } from "lucide-react";
 import { api } from "@/components/admin/fetcher";
 import { Card, ConfirmButton, Spinner, fmtDate } from "@/components/admin/ui";
 
-const CODES = { IT: "In transit", OFD: "Out for delivery", DL: "Delivered" };
+const CODES = { PP: "Pending pickup", IT: "In transit", OFD: "Out for delivery", DL: "Delivered", EX: "Delivery exception", RT: "Return to origin", pending: "Awaiting processing", processing: "Being prepared", "ready-for-pickup": "Ready for pickup", canceled: "Cancelled", cancelled: "Cancelled" };
+const DONE = { link: "EkomX tracking updated", unlink: "Unlinked from EkomX", push: "Sent to EkomX", cancel: "Cancelled on EkomX" };
 
-/** Order detail → EkomX: shows the linked marketplace order and its tracking; link / refresh / unlink. */
+/** Order detail → EkomX: send the order to EkomX, or show the linked EkomX order and its tracking; link / refresh / cancel / unlink. */
 export default function EkomxOrderCard({ order }) {
   const router = useRouter();
   const [id, setId] = useState("");
@@ -20,7 +21,7 @@ export default function EkomxOrderCard({ order }) {
     setBusy(action);
     try {
       const r = await api("/api/admin/integrations/ekomx/orders", { method: "POST", body: { action, order: order.id, ekomxId } });
-      toast.success(action === "unlink" ? "Unlinked from EkomX" : `EkomX tracking updated${r.changed?.status ? " · status moved" : ""}`);
+      toast.success(action === "push" ? `Sent to EkomX · order #${r.ekomxId}` : `${DONE[action]}${r.changed?.status ? " · status moved" : ""}`);
       setId("");
       router.refresh();
     } catch (e) {
@@ -44,8 +45,14 @@ export default function EkomxOrderCard({ order }) {
             </a>
           )}
           {order.ekomxSyncedAt && <div className="text-[11.5px] text-mute">Synced {fmtDate(order.ekomxSyncedAt, true)}</div>}
-          <div className="flex gap-1.5 pt-1">
+          {order.ekomxPushError && <p className="rounded-lg border border-danger/30 bg-danger/[.05] px-2.5 py-1.5 text-[12px] text-danger">{order.ekomxPushError}</p>}
+          <div className="flex flex-wrap gap-1.5 pt-1">
             <button type="button" className="a-btn a-btn-sm" disabled={!!busy} onClick={() => act("link", order.ekomxOrderId)}>{busy === "link" ? <Spinner /> : <Link2 />} Refresh</button>
+            {!/^cancel+ed$/i.test(order.ekomxStatus || "") && (
+              <ConfirmButton className="a-btn a-btn-sm a-btn-ghost text-danger" title="Cancel this order on EkomX?" message="EkomX cancels the order if it has not been dispatched yet and releases the reserved stock. The store order is not changed." confirmLabel="Cancel on EkomX" onConfirm={() => act("cancel")}>
+                <Ban /> Cancel on EkomX
+              </ConfirmButton>
+            )}
             <ConfirmButton className="a-btn a-btn-sm a-btn-ghost text-danger" title="Unlink from EkomX?" message="Sync stops for this order. Its status and tracking number stay as they are." confirmLabel="Unlink" onConfirm={() => act("unlink")}>
               <Unlink /> Unlink
             </ConfirmButton>
@@ -53,7 +60,23 @@ export default function EkomxOrderCard({ order }) {
         </div>
       ) : (
         <form method="post" className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (/^\d+$/.test(id.trim())) act("link", Number(id.trim())); else toast.error("Enter the numeric EkomX order id"); }}>
-          <p className="text-[12px] text-mute">Not linked. Orders are matched automatically on sync; or enter the EkomX order id to link it now.</p>
+          <p className="text-[12px] text-mute">Not on EkomX yet. Send it to EkomX for fulfilment, or link an EkomX order that already exists.</p>
+          {order.ekomxPushError && (
+            <p className="rounded-lg border border-danger/30 bg-danger/[.05] px-2.5 py-1.5 text-[12px] text-danger">
+              Last attempt failed{order.ekomxPushAttempts ? ` (${order.ekomxPushAttempts}×)` : ""}: {order.ekomxPushError}
+            </p>
+          )}
+          {!["CANCELLED", "RETURN_REQUESTED", "RETURNED"].includes(order.status) && (
+            <ConfirmButton
+              className="a-btn a-btn-sm a-btn-gold"
+              title="Send this order to EkomX?"
+              message="EkomX receives the customer name, phone, delivery address and the items by SKU. Sending again is safe — EkomX keeps one order per order number."
+              confirmLabel="Send"
+              onConfirm={() => act("push")}
+            >
+              {busy === "push" ? <Spinner /> : <Send />} Send to EkomX
+            </ConfirmButton>
+          )}
           <div className="flex gap-1.5">
             <input className="a-input w-full font-mono" inputMode="numeric" placeholder="EkomX order id" value={id} onChange={(e) => setId(e.target.value)} />
             <button className="a-btn a-btn-sm a-btn-gold" disabled={!!busy || !id.trim()}>{busy === "link" ? <Spinner /> : <Link2 />} Link</button>

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { adminRoute, readJson } from "@/lib/admin-api";
 import { HttpError, ok, rateLimit } from "@/lib/api";
 import { db } from "@/lib/db";
-import { getEkomxConfig, getOrder, getTracking, linkOrder, listOrders, unlinkOrder } from "@/lib/ekomx";
+import { cancelOnEkomx, getEkomxConfig, getOrder, getTracking, linkOrder, listOrders, pushOrder, unlinkOrder } from "@/lib/ekomx";
 
 /**
  * GET ?status=&wooOrderId=&cursor=  → one page of EkomX orders, each with the store order it maps to.
@@ -44,7 +44,10 @@ export const GET = adminRoute(async (req, { user }) => {
   return ok({ data, nextCursor: page.nextCursor });
 });
 
-/** { action: "link", order, ekomxId } | { action: "unlink", order } — order = our id or order number */
+/**
+ * { action: "link", order, ekomxId } | { action: "unlink", order } | { action: "push", order } | { action: "cancel", order }
+ * order = our id or order number. "push" sends the order to EkomX now; "cancel" cancels its EkomX order.
+ */
 export const POST = adminRoute(
   async (req, { user }) => {
     rateLimit(`ekomx-link:${user.id}`, 20, 60_000);
@@ -53,12 +56,22 @@ export const POST = adminRoute(
       z.discriminatedUnion("action", [
         z.object({ action: z.literal("link"), order: z.string().trim().min(1).max(60), ekomxId: z.coerce.number().int().positive() }),
         z.object({ action: z.literal("unlink"), order: z.string().trim().min(1).max(60) }),
+        z.object({ action: z.literal("push"), order: z.string().trim().min(1).max(60) }),
+        z.object({ action: z.literal("cancel"), order: z.string().trim().min(1).max(60) }),
       ])
     );
     // "order" is our order id or its order number (what the admin sees)
     const ref = body.order.replace(/^#/, "");
     const found = await db.order.findFirst({ where: { OR: [{ id: ref }, { orderNumber: { equals: ref, mode: "insensitive" } }] }, select: { id: true, orderNumber: true } });
     if (!found) throw new HttpError(404, `No store order "${ref}"`);
+    if (body.action === "push") {
+      const r = await pushOrder(found.id, { manual: true, by: user.email });
+      return ok({ ok: true, orderNumber: found.orderNumber, ...r });
+    }
+    if (body.action === "cancel") {
+      const r = await cancelOnEkomx(found.id, { by: user.email });
+      return ok({ ok: true, orderNumber: found.orderNumber, ...r });
+    }
     if (body.action === "unlink") {
       await unlinkOrder(found.id);
       return ok({ ok: true, orderNumber: found.orderNumber });

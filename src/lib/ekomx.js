@@ -7,9 +7,12 @@ import { revalidateCatalog } from "./admin-api";
 import { ORDER_FLOW } from "./utils";
 
 /**
- * EkomX seller integration (read-only API).
- *   GET /orders, /orders/{id}, /orders/{id}/tracking  (scope orders:read)
- *   GET /products                                     (scope products:read)
+ * EkomX seller integration (https://docs.ekomx.com).
+ *   GET  /orders, /orders/{id}, /orders/{id}/tracking  (scope orders:read)
+ *   GET  /products                                     (scope products:read)
+ *   POST /orders, /orders/{id}/cancel                  (scopes orders:write, orders:cancel) — send store orders
+ * Order create is idempotent on external_order_number (= our order number): a replay returns the original
+ * EkomX order; the same number with different data is a 409.
  * The seller-scoped bearer token is stored encrypted (lib/secrets); the base URL, matching rules and
  * toggles live in the Setting row "ekomx:config" so everything is managed from Admin → EkomX.
  * Nothing here logs tokens or customer data.
@@ -17,7 +20,12 @@ import { ORDER_FLOW } from "./utils";
 
 const TOKEN_KEY = "ekomx_token";
 const CONFIG_KEY = "ekomx:config";
-export const PRODUCTION_BASE = "https://ekomx.com/api/v1/integrations";
+export const PRODUCTION_BASE = "https://api.ekomx.com/v1";
+export const SANDBOX_BASE = "https://api.ekomx.com/v1/sandbox";
+const LEGACY_BASE = "https://ekomx.com/api/v1/integrations"; // pre-release address, replaced by api.ekomx.com
+const PUSH_PER_RUN = 15;
+const PUSH_MAX_ATTEMPTS = 5;
+const PUSH_WINDOW_DAYS = 14;
 const TIMEOUT = 12_000;
 const MAX_PAGES = 20; // × 100 per page
 const TRACK_REFRESH_PER_RUN = 20; // keeps a run well under 60 req/min
@@ -34,6 +42,12 @@ export const DEFAULT_EKOMX_CONFIG = {
   syncPrice: false,
   syncStock: true,
   autoProducts: false, // also apply catalogue changes on the scheduled job
+  /** send store orders to EkomX (needs orders:write); off until the seller account is approved */
+  pushOrders: false,
+  /** CONFIRMED: after an admin confirms the order · PENDING: as soon as it is placed (prepaid once paid) */
+  pushWhen: "CONFIRMED",
+  /** cancel the EkomX order when the store order is cancelled (needs orders:cancel) */
+  pushCancel: true,
   lastOrderSync: null,
   lastProductSync: null,
   lastRun: null, // { at, ok, summary | error }
@@ -44,7 +58,9 @@ export const DEFAULT_EKOMX_CONFIG = {
 export async function getEkomxConfig() {
   const row = await db.setting.findUnique({ where: { key: CONFIG_KEY } });
   const v = row?.value || {};
-  return { ...DEFAULT_EKOMX_CONFIG, ...v, statusMap: { ...(v.statusMap || DEFAULT_EKOMX_CONFIG.statusMap) } };
+  const cfg = { ...DEFAULT_EKOMX_CONFIG, ...v, statusMap: { ...(v.statusMap || DEFAULT_EKOMX_CONFIG.statusMap) } };
+  if (cfg.baseUrl === LEGACY_BASE) cfg.baseUrl = PRODUCTION_BASE;
+  return cfg;
 }
 
 export async function saveEkomxConfig(patch) {
@@ -59,7 +75,7 @@ export function normalizeBaseUrl(raw) {
   try {
     u = new URL(String(raw || "").trim());
   } catch {
-    throw new HttpError(422, "Enter a valid base URL, e.g. https://ekomx.com/api/v1/integrations");
+    throw new HttpError(422, `Enter a valid base URL, e.g. ${PRODUCTION_BASE}`);
   }
   const local = ["localhost", "127.0.0.1", "::1"].includes(u.hostname);
   if (u.protocol !== "https:" && !(local && u.protocol === "http:")) throw new HttpError(422, "The base URL must start with https://");
@@ -87,17 +103,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const FRIENDLY = {
   401: "EkomX rejected the token (missing, invalid, expired or revoked). Ask EkomX for a new token.",
-  403: "This token lacks the required scope (orders:read / products:read) or the seller is not eligible.",
+  403: "This key lacks the required scope (orders:read, products:read, orders:write, orders:cancel) or the seller account is not active / KYC-approved.",
   404: "Not found on EkomX — check the base URL, or the order is not available to this seller.",
-  422: "EkomX rejected the request filters (date format, page size or cursor).",
-  429: "EkomX rate limit reached (60 requests/min). Try again in a minute.",
+  409: "EkomX refused because of a conflict — the order may already be dispatched or in another state, or this order number was sent before with different details.",
+  422: "EkomX rejected the request.",
+  429: "EkomX rate limit reached. Try again in a minute.",
 };
 
 /**
- * GET base+path with bearer auth. Retries 429 (honouring Retry-After, max 20s) and 5xx/timeouts with
- * backoff, 3 attempts in all. Never follows redirects (the token must not travel to another host).
+ * base+path with bearer auth (GET, or POST with a JSON body). Retries 429 (honouring Retry-After, max 20s)
+ * and 5xx/timeouts with backoff, 3 attempts in all — safe for POST /orders, which EkomX de-duplicates by
+ * external_order_number. Never follows redirects (the token must not travel to another host).
  */
-async function request(path, query = {}, { base, token } = {}) {
+async function request(path, query = {}, { base, token, method = "GET", body } = {}) {
   if (!base || !token) {
     const cfg = await getEkomxConfig();
     const t = await getToken();
@@ -114,7 +132,9 @@ async function request(path, query = {}, { base, token } = {}) {
     let res;
     try {
       res = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        method,
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
         redirect: "manual",
         cache: "no-store",
         signal: AbortSignal.timeout(TIMEOUT),
@@ -136,13 +156,15 @@ async function request(path, query = {}, { base, token } = {}) {
     }
     if (res.status >= 300 && res.status < 400) throw new HttpError(502, "EkomX answered with a redirect — check the base URL (use the exact https address)");
     if (!res.ok) {
-      // EkomX error bodies carry only a message; keep it short and never echo request data
+      // EkomX error bodies carry a message (and validation errors); keep it short and never echo request data
       let msg = "";
       try {
-        msg = String((await res.json())?.message || "").slice(0, 160);
+        const j = await res.json();
+        const fieldErrs = j?.errors && typeof j.errors === "object" ? Object.values(j.errors).flat().filter((x) => typeof x === "string") : [];
+        msg = [j?.message, ...fieldErrs.slice(0, 3)].filter(Boolean).join(" · ").slice(0, 240);
       } catch {}
       // 401/403 from EkomX become 502 here: a 401 would sign the admin out of our own panel
-      const err = new HttpError([404, 422].includes(res.status) ? res.status : 502, FRIENDLY[res.status] ? `${FRIENDLY[res.status]}${msg && res.status === 422 ? ` (${msg})` : ""}` : `EkomX returned HTTP ${res.status}`);
+      const err = new HttpError([404, 409, 422].includes(res.status) ? res.status : 502, FRIENDLY[res.status] ? `${FRIENDLY[res.status]}${msg && [409, 422].includes(res.status) ? ` (${msg})` : ""}` : `EkomX returned HTTP ${res.status}`);
       err.upstream = res.status;
       throw err;
     }
@@ -341,6 +363,174 @@ export async function unlinkOrder(orderId) {
   await db.orderEvent.create({ data: { orderId, status: order.status, note: `Unlinked from EkomX order #${order.ekomxOrderId}` } });
 }
 
+// ───────────────────────── sending orders to EkomX ─────────────────────────
+
+const PUSH_SELECT = {
+  id: true, orderNumber: true, status: true, paymentMethod: true, paymentStatus: true, total: true,
+  shippingName: true, phone: true, line1: true, line2: true, landmark: true, city: true, state: true, pincode: true,
+  ekomxOrderId: true, ekomxStatus: true, ekomxPushAttempts: true,
+  items: { select: { sku: true, price: true, quantity: true } },
+};
+
+const paise = (rupees) => Math.round(Number(rupees) * 100);
+const money = (p) => (p / 100).toFixed(2);
+
+/**
+ * Per-unit prices (paise) whose sum equals the order total, so the amount EkomX collects on COD is what
+ * the customer agreed to: the discount and shipping/COD fees are spread over the lines by value.
+ * Any paise that can't be split evenly across a line's units go to a single-unit line, else the first line.
+ */
+export function unitPrices(items, totalRupees) {
+  const target = paise(totalRupees);
+  const base = items.reduce((s, i) => s + paise(i.price) * i.quantity, 0);
+  if (!base || base === target) return items.map((i) => paise(i.price));
+  const units = items.map((i) => Math.floor((paise(i.price) * target) / base));
+  let left = target - units.reduce((s, u, k) => s + u * items[k].quantity, 0);
+  for (let k = 0; k < items.length && left > 0; k++) {
+    const add = Math.floor(left / items[k].quantity);
+    units[k] += add;
+    left -= add * items[k].quantity;
+  }
+  if (left > 0) {
+    const k = Math.max(0, items.findIndex((i) => i.quantity === 1));
+    units[k] += Math.floor(left / items[k].quantity);
+  }
+  return units;
+}
+
+/** The POST /orders body for one of our orders. Only what EkomX needs to fulfil it. */
+export function orderPayload(o) {
+  const lines = new Map(); // one line per distinct SKU
+  for (const i of o.items) {
+    const key = String(i.sku || "").trim();
+    if (!key) throw new HttpError(422, "An item in this order has no SKU — EkomX matches products by SKU");
+    const cur = lines.get(key.toUpperCase());
+    if (cur && cur.price === i.price) cur.quantity += i.quantity;
+    else if (cur) throw new HttpError(422, `SKU ${key} appears twice at different prices — split it into separate SKUs`);
+    else lines.set(key.toUpperCase(), { sku: key, price: i.price, quantity: i.quantity });
+  }
+  const items = [...lines.values()];
+  const units = unitPrices(items, o.total);
+  const phone = String(o.phone || "").replace(/\D/g, "").slice(-10);
+  return {
+    external_order_number: o.orderNumber,
+    customer: { name: o.shippingName, phone },
+    shipping_address: {
+      line1: o.line1,
+      ...(o.line2 || o.landmark ? { line2: [o.line2, o.landmark && `Landmark: ${o.landmark}`].filter(Boolean).join(", ") } : {}),
+      city: o.city,
+      state: o.state,
+      pincode: o.pincode,
+      country: "IN",
+    },
+    items: items.map((i, k) => ({ sku: i.sku, quantity: i.quantity, unit_price: money(units[k]) })),
+    currency: "INR",
+    payment_type: o.paymentMethod === "COD" ? "cod" : "prepaid",
+  };
+}
+
+/** Why an order can't be sent yet (null = it can). */
+function pushBlocker(o, cfg) {
+  if (o.ekomxOrderId) return "already on EkomX";
+  if (["CANCELLED", "RETURN_REQUESTED", "RETURNED"].includes(o.status)) return "order is cancelled or returned";
+  if (o.paymentMethod !== "COD" && o.paymentStatus !== "PAID") return "online payment is not confirmed yet";
+  if (cfg.pushWhen === "CONFIRMED" && o.status === "PENDING") return "waiting for the order to be confirmed";
+  return null;
+}
+
+/**
+ * Send one store order to EkomX and link it. Safe to repeat: EkomX returns the original order for the
+ * same external_order_number. Failures are recorded on the order (shown in admin) and re-tried by the
+ * scheduled job up to PUSH_MAX_ATTEMPTS times.
+ */
+export async function pushOrder(orderId, { manual = false, by = "EkomX sync" } = {}) {
+  const cfg = await getEkomxConfig();
+  const o = await db.order.findUnique({ where: { id: orderId }, select: PUSH_SELECT });
+  if (!o) throw new HttpError(404, "Order not found");
+  const blocker = pushBlocker(o, manual ? { ...cfg, pushWhen: "PENDING" } : cfg);
+  if (blocker) throw new HttpError(409, `Not sent to EkomX: ${blocker}`);
+  let r;
+  try {
+    r = await request("/orders", {}, { method: "POST", body: orderPayload(o) });
+  } catch (e) {
+    // our own validation (422 before sending) and EkomX answers both land here
+    await db.order.update({ where: { id: o.id }, data: { ekomxPushError: e.message.slice(0, 300), ekomxPushAttempts: { increment: 1 } } });
+    throw e;
+  }
+  const d = r?.data || {};
+  const ekomxId = Number(d.id);
+  if (!Number.isInteger(ekomxId) || ekomxId <= 0) {
+    await db.order.update({ where: { id: o.id }, data: { ekomxPushError: "EkomX did not return an order id", ekomxPushAttempts: { increment: 1 } } });
+    throw new HttpError(502, "EkomX did not return an order id");
+  }
+  const taken = await db.order.findUnique({ where: { ekomxOrderId: ekomxId }, select: { id: true, orderNumber: true } });
+  if (taken && taken.id !== o.id) throw new HttpError(409, `EkomX order #${ekomxId} is already linked to ${taken.orderNumber}`);
+  await db.order.update({
+    where: { id: o.id },
+    data: { ekomxOrderId: ekomxId, ekomxStatus: str(d.status) || "pending", ekomxSyncedAt: new Date(), ekomxPushError: null },
+  });
+  const sent = paise(d.total ?? 0);
+  const note = `Sent to EkomX by ${by} · EkomX order #${ekomxId}${d.total && sent !== paise(o.total) ? ` · EkomX total ₹${d.total} (store total ₹${o.total})` : ""}`;
+  await db.orderEvent.create({ data: { orderId: o.id, status: o.status, note } });
+  return { ekomxId, status: str(d.status), total: str(d.total) };
+}
+
+/** Cancel the linked EkomX order (store order was cancelled). Repeat cancellation is safe on EkomX. */
+export async function cancelOnEkomx(orderId, { by = "EkomX sync" } = {}) {
+  const o = await db.order.findUnique({ where: { id: orderId }, select: { id: true, status: true, ekomxOrderId: true, ekomxStatus: true } });
+  if (!o?.ekomxOrderId) throw new HttpError(409, "This order is not on EkomX");
+  const r = await request(`/orders/${o.ekomxOrderId}/cancel`, {}, { method: "POST", body: {} });
+  const status = str(r?.data?.status) || "canceled";
+  await db.order.update({ where: { id: o.id }, data: { ekomxStatus: status, ekomxSyncedAt: new Date() } });
+  await db.orderEvent.create({ data: { orderId: o.id, status: o.status, note: `Cancelled on EkomX by ${by} (EkomX order #${o.ekomxOrderId})` } });
+  return { status };
+}
+
+const isCancelledCode = (s) => /^cancel+ed$/i.test(String(s || ""));
+
+/** Scheduled part: send waiting orders, cancel EkomX orders whose store order was cancelled. */
+async function pushPending(cfg) {
+  const out = { sent: 0, failed: 0, cancelled: 0, errors: [] };
+  const since = new Date(Date.now() - PUSH_WINDOW_DAYS * 24 * 3600_000);
+  const waiting = await db.order.findMany({
+    where: {
+      ekomxOrderId: null,
+      createdAt: { gte: since },
+      ekomxPushAttempts: { lt: PUSH_MAX_ATTEMPTS },
+      status: { in: cfg.pushWhen === "PENDING" ? ["PENDING", "CONFIRMED", "PACKED"] : ["CONFIRMED", "PACKED"] },
+      OR: [{ paymentMethod: "COD" }, { paymentStatus: "PAID" }],
+    },
+    orderBy: { createdAt: "asc" },
+    take: PUSH_PER_RUN,
+    select: { id: true, orderNumber: true },
+  });
+  for (const w of waiting) {
+    try {
+      await pushOrder(w.id);
+      out.sent++;
+    } catch (e) {
+      out.failed++;
+      if (out.errors.length < 5) out.errors.push(`${w.orderNumber}: ${e.message}`.slice(0, 200));
+      if ([401, 403, 429].includes(e.upstream)) break; // key or rate problem: stop this run
+    }
+  }
+  if (cfg.pushCancel) {
+    const cancelled = await db.order.findMany({ where: { status: "CANCELLED", ekomxOrderId: { not: null }, ekomxPushError: null, updatedAt: { gte: since } }, select: { id: true, orderNumber: true, ekomxStatus: true }, take: PUSH_PER_RUN });
+    for (const c of cancelled.filter((x) => !isCancelledCode(x.ekomxStatus))) {
+      try {
+        await cancelOnEkomx(c.id);
+        out.cancelled++;
+      } catch (e) {
+        if (out.errors.length < 5) out.errors.push(`${c.orderNumber} (cancel): ${e.message}`.slice(0, 200));
+        if ([401, 403, 429].includes(e.upstream)) break;
+        // e.g. already shipped: don't retry every run — the admin sees the reason on the order
+        await db.order.update({ where: { id: c.id }, data: { ekomxPushError: `Cancel on EkomX failed: ${e.message}`.slice(0, 300) } });
+      }
+    }
+  }
+  return out;
+}
+
 // ───────────────────────── sync jobs ─────────────────────────
 
 let running = false;
@@ -472,7 +662,9 @@ export async function runScheduledSync({ manual = false, products } = {}) {
     const cfg = await getEkomxConfig();
     if (!(await getToken())) return { skipped: "not connected" };
     if (!cfg.autoSync && !manual) return { skipped: "auto sync is off" };
-    const summary = { orders: await syncOrders() };
+    const summary = {};
+    if (cfg.pushOrders) summary.pushed = await pushPending(cfg);
+    summary.orders = await syncOrders();
     if (products ?? cfg.autoProducts) summary.products = await applyProducts();
     await saveEkomxConfig({ lastRun: { at, ok: true, summary } });
     return summary;

@@ -2,13 +2,18 @@ import { z } from "zod";
 import { adminRoute, readJson } from "@/lib/admin-api";
 import { ok, rateLimit } from "@/lib/api";
 import { db } from "@/lib/db";
-import { ORDER_TARGETS, getEkomxConfig, normalizeBaseUrl, removeToken, saveConnection, saveEkomxConfig, tokenStatus, verifyConnection } from "@/lib/ekomx";
+import { ORDER_TARGETS, PRODUCTION_BASE, SANDBOX_BASE, getEkomxConfig, normalizeBaseUrl, removeToken, saveConnection, saveEkomxConfig, tokenStatus, verifyConnection } from "@/lib/ekomx";
 import { readSecret } from "@/lib/secrets";
 
 /** Connection, settings and last sync. The token itself never leaves the server. */
 async function status() {
-  const [token, config, linked] = await Promise.all([tokenStatus(), getEkomxConfig(), db.order.count({ where: { ekomxOrderId: { not: null } } })]);
-  return { connected: Boolean(token && !token.unreadable), token, config, linkedOrders: linked, cronConfigured: Boolean(process.env.CRON_SECRET), targets: ORDER_TARGETS };
+  const [token, config, linked, pushFailed] = await Promise.all([
+    tokenStatus(),
+    getEkomxConfig(),
+    db.order.count({ where: { ekomxOrderId: { not: null } } }),
+    db.order.count({ where: { ekomxPushError: { not: null } } }),
+  ]);
+  return { connected: Boolean(token && !token.unreadable), token, config, linkedOrders: linked, pushFailed, cronConfigured: Boolean(process.env.CRON_SECRET), targets: ORDER_TARGETS, bases: { production: PRODUCTION_BASE, sandbox: SANDBOX_BASE } };
 }
 
 export const GET = adminRoute(async () => ok(await status()));
@@ -33,6 +38,9 @@ const configSchema = z.object({
   syncPrice: z.boolean().optional(),
   syncStock: z.boolean().optional(),
   matchBy: z.enum(["orderNumber", "serialNo", "none"]).optional(),
+  pushOrders: z.boolean().optional(),
+  pushWhen: z.enum(["CONFIRMED", "PENDING"]).optional(),
+  pushCancel: z.boolean().optional(),
   statusMap: z.record(code, z.enum(ORDER_TARGETS)).refine((m) => Object.keys(m).length <= 30, "Too many status rules").optional(),
 });
 

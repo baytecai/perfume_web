@@ -1,0 +1,2 @@
+ALTER TABLE "Order" ADD COLUMN "ekomxPushError" TEXT,
+ADD COLUMN "ekomxPushAttempts" INTEGER NOT NULL DEFAULT 0;
