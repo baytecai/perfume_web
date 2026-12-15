@@ -1,4 +1,5 @@
 import "server-only";
+import crypto from "node:crypto";
 import { db } from "./db";
 import { HttpError } from "./api";
 import { deleteSecret, readSecret, writeSecret } from "./secrets";
@@ -11,6 +12,7 @@ import { ORDER_FLOW } from "./utils";
  *   GET  /orders, /orders/{id}, /orders/{id}/tracking  (scope orders:read)
  *   GET  /products                                     (scope products:read)
  *   POST /orders, /orders/{id}/cancel                  (scopes orders:write, orders:cancel) — send store orders
+ *   GET/POST/DELETE /webhooks                          (scopes webhooks:read, webhooks:write) — production only
  * Order create is idempotent on external_order_number (= our order number): a replay returns the original
  * EkomX order; the same number with different data is a 409.
  * The seller-scoped bearer token is stored encrypted (lib/secrets); the base URL, matching rules and
@@ -38,7 +40,7 @@ export const DEFAULT_EKOMX_CONFIG = {
   autoStatus: true, // move our order status from EkomX shipment codes (forward only)
   /** EkomX keeps the WooCommerce order id of imported orders; match it against this field of our orders */
   matchBy: "orderNumber", // "orderNumber" | "serialNo" | "none"
-  statusMap: { IT: "SHIPPED", OFD: "OUT_FOR_DELIVERY", DL: "DELIVERED" },
+  statusMap: { IT: "SHIPPED", INTRANSIT: "SHIPPED", OFD: "OUT_FOR_DELIVERY", DL: "DELIVERED" },
   syncPrice: false,
   syncStock: true,
   autoProducts: false, // also apply catalogue changes on the scheduled job
@@ -48,6 +50,9 @@ export const DEFAULT_EKOMX_CONFIG = {
   pushWhen: "CONFIRMED",
   /** cancel the EkomX order when the store order is cancelled (needs orders:cancel) */
   pushCancel: true,
+  /** EkomX webhook subscription for this site: { id, url, events, at } (its signing secret is stored encrypted) */
+  webhook: null,
+  lastWebhookAt: null,
   lastOrderSync: null,
   lastProductSync: null,
   lastRun: null, // { at, ok, summary | error }
@@ -249,6 +254,14 @@ export async function listOrders({ status, wooOrderId, updatedSince, cursor, per
 export async function getOrder(id) {
   const r = await request(`/orders/${encodeURIComponent(id)}`);
   return normOrder(r?.data || {});
+}
+
+/** The EkomX order created from one of our order numbers (exact match), or null. */
+export async function findByExternalNumber(orderNumber) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(String(orderNumber || ""))) return null;
+  const r = await request("/orders", { external_order_number: orderNumber, per_page: 2 });
+  const list = Array.isArray(r?.data) ? r.data.map(normOrder).filter((x) => x.id) : [];
+  return list.length === 1 ? list[0] : null;
 }
 
 export async function getTracking(id) {
@@ -453,6 +466,19 @@ export async function pushOrder(orderId, { manual = false, by = "EkomX sync" } =
   try {
     r = await request("/orders", {}, { method: "POST", body: orderPayload(o) });
   } catch (e) {
+    // 409: EkomX already has this order number (sent before, then the link was lost, or the order changed since).
+    // Link to it instead of failing for ever, and say so on the order.
+    if (e.upstream === 409) {
+      const prior = await findByExternalNumber(o.orderNumber).catch(() => null);
+      const taken = prior && (await db.order.findUnique({ where: { ekomxOrderId: prior.id }, select: { id: true } }));
+      if (prior && !taken) {
+        await db.order.update({ where: { id: o.id }, data: { ekomxOrderId: prior.id, ekomxStatus: prior.status || "pending", ekomxSyncedAt: new Date(), ekomxPushError: null } });
+        await db.orderEvent.create({
+          data: { orderId: o.id, status: o.status, note: `EkomX already had order number ${o.orderNumber} (#${prior.id}, total ₹${prior.total ?? "?"}) with different details — linked to it. Check the items and address in EkomX.` },
+        });
+        return { ekomxId: prior.id, status: prior.status, total: prior.total, relinked: true };
+      }
+    }
     // our own validation (422 before sending) and EkomX answers both land here
     await db.order.update({ where: { id: o.id }, data: { ekomxPushError: e.message.slice(0, 300), ekomxPushAttempts: { increment: 1 } } });
     throw e;
@@ -596,8 +622,17 @@ const toRupees = (dec) => {
 /** Compare the EkomX catalogue with ours by SKU. Nothing is written. */
 export async function previewProducts() {
   const cfg = await getEkomxConfig();
-  const { items, truncated } = await listAll("/products");
-  const remote = items.map(normProduct);
+  const { items, truncated } = await listAll("/products", { include: "variants" });
+  // a product with sizes/options is matched per variant SKU (its own stock is null)
+  const remote = items.flatMap((p) => {
+    const base = normProduct(p);
+    const vs = Array.isArray(p.variants) ? p.variants.filter((v) => v && (v.sku || v.id)) : [];
+    if (!vs.length) return [base];
+    return vs.map((v) => {
+      const st = v.stock_quantity;
+      return { id: str(v.id) || base.id, name: [base.name, str(v.option)].filter(Boolean).join(" — "), sku: str(v.sku), price: str(v.price) ?? base.price, stock: st === null || st === undefined || st === "" ? null : Number(st) };
+    });
+  });
   const local = await db.product.findMany({ select: { id: true, name: true, sku: true, price: true, mrp: true, stock: true, status: true, slug: true } });
   const bySku = new Map(local.map((p) => [normSku(p.sku), p]));
   const rows = [];
@@ -674,4 +709,101 @@ export async function runScheduledSync({ manual = false, products } = {}) {
   } finally {
     running = false;
   }
+}
+
+// ───────────────────────── webhooks (production) ─────────────────────────
+// EkomX signs each delivery: X-EkomX-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, `${t}.${rawBody}`)>.
+// The body's shape isn't documented, so a verified event is only a signal: we read the order back
+// from EkomX's API (tracking endpoint) and apply it exactly like the scheduled sync does.
+
+const WEBHOOK_SECRET = "ekomx_webhook_secret";
+export const WEBHOOK_EVENTS = ["order.created", "order.updated", "shipment.booked", "shipment.cancelled"];
+const WEBHOOK_TOLERANCE_S = 300;
+
+export const webhookUrl = (origin) => `${String(origin).replace(/\/+$/, "")}/api/hooks/ekomx`;
+
+/** Create the subscription (replacing ours if one exists) and store its one-time signing secret. */
+export async function registerWebhook(origin, by) {
+  const cfg = await getEkomxConfig();
+  if (cfg.baseUrl === SANDBOX_BASE) throw new HttpError(409, "The EkomX sandbox has no webhooks — connect with a production key first");
+  const url = webhookUrl(origin);
+  if (!url.startsWith("https://") && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url)) throw new HttpError(422, "The webhook URL must be https");
+  const r = await request("/webhooks", {}, { method: "POST", body: { url, events: WEBHOOK_EVENTS } });
+  const d = r?.data || {};
+  if (!d.id || !d.secret) throw new HttpError(502, "EkomX did not return a webhook id and secret");
+  await writeSecret(WEBHOOK_SECRET, String(d.secret), by);
+  const old = cfg.webhook?.id;
+  await saveEkomxConfig({ webhook: { id: d.id, url: d.url || url, events: d.events || WEBHOOK_EVENTS, at: new Date().toISOString() } });
+  if (old && old !== d.id) await request(`/webhooks/${encodeURIComponent(old)}`, {}, { method: "DELETE" }).catch(() => {});
+  return { id: d.id, url };
+}
+
+export async function removeWebhook() {
+  const cfg = await getEkomxConfig();
+  if (cfg.webhook?.id) {
+    try {
+      await request(`/webhooks/${encodeURIComponent(cfg.webhook.id)}`, {}, { method: "DELETE" });
+    } catch (e) {
+      if (e.upstream !== 404) throw e;
+    }
+  }
+  await deleteSecret(WEBHOOK_SECRET);
+  await saveEkomxConfig({ webhook: null });
+}
+
+/** Recent delivery attempts for our subscription (no bodies). */
+export async function webhookDeliveries() {
+  const cfg = await getEkomxConfig();
+  if (!cfg.webhook?.id) return [];
+  const r = await request(`/webhooks/${encodeURIComponent(cfg.webhook.id)}/deliveries`);
+  return (Array.isArray(r?.data) ? r.data : []).slice(0, 20).map((x) => ({ eventType: str(x.event_type), state: str(x.state), attempts: Number(x.attempts || 0), httpStatus: x.http_status ?? null, at: str(x.delivered_at ?? x.available_at) }));
+}
+
+/** true when the header signs this exact raw body with our stored secret, within 5 minutes. */
+export async function verifyWebhookSignature(rawBody, header, now = Date.now()) {
+  const parts = Object.fromEntries(String(header || "").split(",").map((p) => p.trim().split("=")).filter((kv) => kv.length === 2));
+  const t = Number(parts.t);
+  const sig = String(parts.v1 || "").toLowerCase();
+  if (!Number.isFinite(t) || !/^[0-9a-f]{64}$/.test(sig)) return false;
+  if (Math.abs(now / 1000 - t) > WEBHOOK_TOLERANCE_S) return false;
+  const secret = await readSecret(WEBHOOK_SECRET);
+  if (!secret?.value) return false;
+  const expected = crypto.createHmac("sha256", secret.value).update(`${parts.t}.${rawBody}`).digest();
+  return crypto.timingSafeEqual(expected, Buffer.from(sig, "hex"));
+}
+
+const seenEvents = new Map(); // event id → time (deliveries are at-least-once; handling is idempotent anyway)
+let lastFallbackSync = 0;
+
+/** EkomX order id carried by an event body, whatever its exact layout. */
+function eventOrderId(p) {
+  const d = p?.data && typeof p.data === "object" ? p.data : p;
+  for (const v of [d?.order_id, d?.order?.id, p?.order_id, p?.order?.id, String(p?.event || p?.type || "").startsWith("order.") ? d?.id : null]) {
+    const n = Number(v);
+    if (Number.isInteger(n) && n > 0) return n;
+  }
+  return null;
+}
+
+/** Apply one verified event. Runs after the 200 reply. */
+export async function handleWebhookEvent(eventId, eventType, payload) {
+  if (eventId) {
+    if (seenEvents.has(eventId)) return { duplicate: true };
+    seenEvents.set(eventId, Date.now());
+    if (seenEvents.size > 2000) for (const k of [...seenEvents.keys()].slice(0, 1000)) seenEvents.delete(k);
+  }
+  await saveEkomxConfig({ lastWebhookAt: new Date().toISOString() });
+  const cfg = await getEkomxConfig();
+  const id = eventOrderId(payload);
+  const order = id ? await db.order.findUnique({ where: { ekomxOrderId: id }, select: LINK_SELECT }) : null;
+  if (order) {
+    const t = await getTracking(id);
+    return { order: order.orderNumber, ...(await applyEkomxShipment(order, id, t, cfg)) };
+  }
+  // unknown order (e.g. created in EkomX first) or an unfamiliar body: a quick incremental sync, at most once a minute
+  if (Date.now() - lastFallbackSync > 60_000 && /^(order|shipment)\./.test(String(eventType || "order."))) {
+    lastFallbackSync = Date.now();
+    return { synced: await syncOrders() };
+  }
+  return { ignored: true };
 }

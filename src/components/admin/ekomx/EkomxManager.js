@@ -4,14 +4,19 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
-  CheckCircle2, ExternalLink, Eye, EyeOff, Link2, Network, Package, PlugZap, Plus, RefreshCw, Save, ShoppingBag, Trash2, Unlink, Unplug, XCircle,
+  CheckCircle2, ExternalLink, Eye, EyeOff, Link2, Network, Package, PlugZap, Plus, RefreshCw, Save, ShoppingBag, Trash2, Unlink, Unplug, Webhook, XCircle,
 } from "lucide-react";
 import { api } from "@/components/admin/fetcher";
 import { Card, ConfirmButton, Empty, Field, OrderStatusPill, PageHeader, Pill, Spinner, Tabs, Toggle, fmtDate, useQueryState } from "@/components/admin/ui";
 import { cn, formatINR, ORDER_STATUS_LABEL } from "@/lib/utils";
 
 const BASE = "/api/admin/integrations/ekomx";
-const EKOMX_CODES = { IT: "In transit", OFD: "Out for delivery", DL: "Delivered" };
+const EKOMX_CODES = {
+  PENDING: "Pending", PROCESSING: "Being prepared", "READY-FOR-PICKUP": "Ready for pickup", PP: "Pending pickup",
+  IT: "In transit", INTRANSIT: "In transit", OFD: "Out for delivery", DL: "Delivered", EX: "Delivery exception",
+  RT: "Return to origin", "RT-IT": "Return in transit", "RT-OFD": "Return out for delivery", "RT-DL": "Returned to us",
+  CANCELED: "Cancelled", CANCELLED: "Cancelled", COMPLETED: "Completed", ARCHIVED: "Archived",
+};
 
 export default function EkomxManager({ isAdmin, initialTab }) {
   const [tab, setTab] = useState(initialTab);
@@ -167,7 +172,7 @@ function Connection({ st, setSt, isAdmin }) {
           ) : isAdmin ? (
             <form method="post" onSubmit={connect} className="space-y-3">
               <p className="text-[12px] text-mute">
-                Create a key in the EkomX seller dashboard (Developer integrations) with <span className="font-mono">orders:read</span>, <span className="font-mono">products:read</span>, <span className="font-mono">orders:write</span> and <span className="font-mono">orders:cancel</span>. Paste it here: it is checked with EkomX, then stored encrypted. Test first with a <b>sandbox key</b> and the sandbox URL; switch to the production URL and a live key when the seller account is approved.
+                Create a key in the EkomX seller dashboard (Developer integrations) with <span className="font-mono">orders:read</span>, <span className="font-mono">products:read</span>, <span className="font-mono">orders:write</span> and <span className="font-mono">orders:cancel</span> (production key: also <span className="font-mono">webhooks:read</span> and <span className="font-mono">webhooks:write</span>, for instant status updates). Paste it here: it is checked with EkomX, then stored encrypted. Test first with a <b>sandbox key</b> and the sandbox URL; switch to the production URL and a live key when the seller account is approved.
               </p>
               <Field label="Base URL" hint={<>Production <span className="font-mono">{st.bases?.production}</span> · Sandbox <span className="font-mono">{st.bases?.sandbox}</span></>}>
                 <input className="a-input w-full font-mono" value={form.baseUrl} onChange={(e) => setForm((f) => ({ ...f, baseUrl: e.target.value }))} required />
@@ -277,8 +282,66 @@ function Connection({ st, setSt, isAdmin }) {
             {result && !result.skipped && <div className="rounded-lg border border-line px-3 py-2 text-[12px]"><div className="font-medium">This run</div><Summary s={result} /></div>}
           </div>
         </Card>
+        <WebhookCard st={st} apply={apply} isAdmin={isAdmin} />
       </div>
     </div>
+  );
+}
+
+/** EkomX → store push updates. Production only (the sandbox has no webhooks). */
+function WebhookCard({ st, apply, isAdmin }) {
+  const [busy, setBusy] = useState("");
+  const [deliveries, setDeliveries] = useState(null);
+  const wh = st.config.webhook;
+  const prod = st.config.baseUrl !== st.bases?.sandbox;
+  async function run(action, success) {
+    setBusy(action);
+    try {
+      const r = await api(BASE, { method: "POST", body: { action } });
+      if (r.deliveries) setDeliveries(r.deliveries);
+      else apply(r);
+      if (success) toast.success(success);
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBusy("");
+    }
+  }
+  return (
+    <Card title="Instant updates (webhook)" icon={Webhook}>
+      <div className="space-y-3 text-[12.5px]">
+        <p className="text-[12px] text-mute">EkomX calls this site the moment an order or shipment changes, so tracking updates within seconds instead of every 15 minutes. Each call is signature-checked.</p>
+        <div className="break-all font-mono text-[11.5px]">{st.webhookUrl}</div>
+        <Row k="Status" v={wh ? <Pill tone="lume">Registered #{wh.id}</Pill> : <Pill>Not registered</Pill>} />
+        {wh && <Row k="Last event" v={st.config.lastWebhookAt ? fmtDate(st.config.lastWebhookAt, true) : "none yet"} />}
+        {!prod && <p className="text-[12px] text-mute">Available once connected with a production key (the sandbox has no webhooks).</p>}
+        {isAdmin && st.connected && prod && (
+          <div className="flex flex-wrap gap-1.5">
+            <button className="a-btn a-btn-sm a-btn-gold" disabled={!!busy} onClick={() => run("webhook-register", wh ? "Webhook re-registered" : "Webhook registered")}>
+              {busy === "webhook-register" ? <Spinner /> : <Webhook />} {wh ? "Re-register" : "Register"}
+            </button>
+            {wh && (
+              <>
+                <button className="a-btn a-btn-sm a-btn-ghost" disabled={!!busy} onClick={() => run("webhook-deliveries")}>{busy === "webhook-deliveries" ? <Spinner /> : <RefreshCw />} Deliveries</button>
+                <ConfirmButton className="a-btn a-btn-sm a-btn-ghost text-danger" title="Remove the webhook?" message="EkomX stops calling this site; the 15-minute sync keeps working." confirmLabel="Remove" onConfirm={() => run("webhook-remove", "Webhook removed")}>
+                  <Trash2 /> Remove
+                </ConfirmButton>
+              </>
+            )}
+          </div>
+        )}
+        {deliveries && (
+          <div className="rounded-lg border border-line px-3 py-2 text-[12px]">
+            {deliveries.length ? deliveries.map((d, i) => (
+              <div key={i} className="flex justify-between gap-2">
+                <span className="font-mono">{d.eventType}</span>
+                <span className={d.state === "failed" ? "text-danger" : "text-mute"}>{d.state}{d.httpStatus ? ` · ${d.httpStatus}` : ""}{d.at ? ` · ${fmtDate(d.at, true)}` : ""}</span>
+              </div>
+            )) : <span className="text-mute">No deliveries yet.</span>}
+          </div>
+        )}
+      </div>
+    </Card>
   );
 }
 
@@ -431,7 +494,7 @@ function Ship({ s }) {
   if (!s || (!s.status && !s.trackingNumber)) return <span className="text-mute">Not booked</span>;
   return (
     <span className="flex flex-col text-[12px]">
-      <span>{s.status ? `${s.status}${EKOMX_CODES[s.status] ? ` · ${EKOMX_CODES[s.status]}` : ""}` : "—"}</span>
+      <span>{s.status ? `${s.status}${EKOMX_CODES[s.status.toUpperCase()] ? ` · ${EKOMX_CODES[s.status.toUpperCase()]}` : ""}` : "—"}</span>
       {s.trackingNumber && (
         <span className="text-mute">
           {s.carrier || "Courier"} <span className="font-mono">{s.trackingNumber}</span>

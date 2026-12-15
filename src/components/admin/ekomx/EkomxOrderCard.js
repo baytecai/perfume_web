@@ -8,7 +8,12 @@ import { Ban, ExternalLink, Link2, Network, Send, Unlink } from "lucide-react";
 import { api } from "@/components/admin/fetcher";
 import { Card, ConfirmButton, Spinner, fmtDate } from "@/components/admin/ui";
 
-const CODES = { PP: "Pending pickup", IT: "In transit", OFD: "Out for delivery", DL: "Delivered", EX: "Delivery exception", RT: "Return to origin", pending: "Awaiting processing", processing: "Being prepared", "ready-for-pickup": "Ready for pickup", canceled: "Cancelled", cancelled: "Cancelled" };
+// keys upper-case; look up with code.toUpperCase() (EkomX mixes cases, e.g. RT-dl, canceled)
+const CODES = {
+  PP: "Pending pickup", IT: "In transit", INTRANSIT: "In transit", OFD: "Out for delivery", DL: "Delivered", EX: "Delivery exception (failed attempt, loss or damage)",
+  RT: "Return to origin", "RT-IT": "Return in transit", "RT-OFD": "Return out for delivery", "RT-DL": "Returned to us",
+  PENDING: "Awaiting processing", PROCESSING: "Being prepared", "READY-FOR-PICKUP": "Ready for pickup", CANCELED: "Cancelled", CANCELLED: "Cancelled", COMPLETED: "Completed", ARCHIVED: "Archived",
+};
 const DONE = { link: "EkomX tracking updated", unlink: "Unlinked from EkomX", push: "Sent to EkomX", cancel: "Cancelled on EkomX" };
 
 /** Order detail → EkomX: send the order to EkomX, or show the linked EkomX order and its tracking; link / refresh / cancel / unlink. */
@@ -37,7 +42,7 @@ export default function EkomxOrderCard({ order }) {
         <div className="space-y-2 text-[12.5px]">
           <div className="flex items-center justify-between gap-2">
             <span>EkomX order <span className="font-mono">#{order.ekomxOrderId}</span></span>
-            <span className="text-mute">{order.ekomxStatus ? `${order.ekomxStatus}${CODES[order.ekomxStatus] ? ` · ${CODES[order.ekomxStatus]}` : ""}` : "Not booked yet"}</span>
+            <span className="text-mute">{order.ekomxStatus ? `${order.ekomxStatus}${CODES[order.ekomxStatus.toUpperCase()] ? ` · ${CODES[order.ekomxStatus.toUpperCase()]}` : ""}` : "Not booked yet"}</span>
           </div>
           {order.ekomxTrackingUrl && (
             <a href={order.ekomxTrackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-gold hover:underline">

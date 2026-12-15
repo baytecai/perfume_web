@@ -2,7 +2,8 @@ import { z } from "zod";
 import { adminRoute, readJson } from "@/lib/admin-api";
 import { ok, rateLimit } from "@/lib/api";
 import { db } from "@/lib/db";
-import { ORDER_TARGETS, PRODUCTION_BASE, SANDBOX_BASE, getEkomxConfig, normalizeBaseUrl, removeToken, saveConnection, saveEkomxConfig, tokenStatus, verifyConnection } from "@/lib/ekomx";
+import { ORDER_TARGETS, PRODUCTION_BASE, SANDBOX_BASE, getEkomxConfig, normalizeBaseUrl, registerWebhook, removeToken, removeWebhook, saveConnection, saveEkomxConfig, tokenStatus, verifyConnection, webhookDeliveries, webhookUrl } from "@/lib/ekomx";
+import { siteUrl } from "@/lib/utils";
 import { readSecret } from "@/lib/secrets";
 
 /** Connection, settings and last sync. The token itself never leaves the server. */
@@ -13,7 +14,7 @@ async function status() {
     db.order.count({ where: { ekomxOrderId: { not: null } } }),
     db.order.count({ where: { ekomxPushError: { not: null } } }),
   ]);
-  return { connected: Boolean(token && !token.unreadable), token, config, linkedOrders: linked, pushFailed, cronConfigured: Boolean(process.env.CRON_SECRET), targets: ORDER_TARGETS, bases: { production: PRODUCTION_BASE, sandbox: SANDBOX_BASE } };
+  return { connected: Boolean(token && !token.unreadable), token, config, linkedOrders: linked, pushFailed, cronConfigured: Boolean(process.env.CRON_SECRET), targets: ORDER_TARGETS, bases: { production: PRODUCTION_BASE, sandbox: SANDBOX_BASE }, webhookUrl: webhookUrl(siteUrl()) };
 }
 
 export const GET = adminRoute(async () => ok(await status()));
@@ -65,11 +66,23 @@ export const PATCH = adminRoute(
   { role: "ADMIN" }
 );
 
-/** { action: "test" } → re-check both scopes with the stored token. */
+/**
+ * { action: "test" } → re-check both scopes with the stored token.
+ * { action: "webhook-register" | "webhook-remove" | "webhook-deliveries" } → manage the EkomX webhook.
+ */
 export const POST = adminRoute(
   async (req, { user }) => {
     rateLimit(`ekomx-test:${user.id}`, 6, 60_000);
-    await readJson(req, z.object({ action: z.literal("test") }));
+    const { action } = await readJson(req, z.object({ action: z.enum(["test", "webhook-register", "webhook-remove", "webhook-deliveries"]) }));
+    if (action === "webhook-register") {
+      await registerWebhook(siteUrl(), user.email);
+      return ok(await status());
+    }
+    if (action === "webhook-remove") {
+      await removeWebhook();
+      return ok(await status());
+    }
+    if (action === "webhook-deliveries") return ok({ deliveries: await webhookDeliveries() });
     const [cfg, t] = await Promise.all([getEkomxConfig(), readSecret("ekomx_token")]);
     if (!t?.value) return ok({ ...(await status()), scopes: null });
     return ok({ ...(await status()), scopes: await verifyConnection(cfg.baseUrl, t.value) });
