@@ -4,7 +4,8 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF costs ~10x more CPU to encode, which made first views slow on the shared server
+    formats: ["image/webp"],
     deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 1920],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     // All images are local uploads (/uploads) — no remote hosts, so the optimizer can't be used as an open proxy.

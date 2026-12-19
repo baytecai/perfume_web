@@ -6,7 +6,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import ProductGrid, { ProductRail } from "@/components/product/ProductGrid";
 import HeroCinema from "@/components/home/HeroCinema";
 import DealBanner from "@/components/home/DealBanner";
-import CategoryCircles from "@/components/home/CategoryCircles";
+import CategoryTiles from "@/components/home/CategoryTiles";
 import QuadCards from "@/components/home/QuadCards";
 import Countdown from "@/components/home/Countdown";
 import PriceBands from "@/components/home/PriceBands";
@@ -87,7 +87,6 @@ export default async function HomePage() {
 
   const slides = buildBannerSlides(banners, merch);
   const deals = merch.deals;
-  const under999 = merch.priceBands.find((b) => b.min == null && b.max === 999);
   // Cinematic hero: admin "Home · Cinematic hero" banners (video/photo). Without any, the
   // homepage title + subtitle sit on the first deal banner photo so the page never opens empty.
   const cinemaSlides = cinema.length
@@ -104,14 +103,13 @@ export default async function HomePage() {
       }))
     : [];
 
-  // Category circles: quick links first, then every real category — each with a real product photo.
-  const circles = [
-    deals.length && { label: "Deals", href: "/perfumes?sale=1&sort=price-asc", image: firstImage(deals[0]), badge: merch.maxDiscount ? `${merch.maxDiscount}% off` : null },
-    under999 && { label: "Under ₹999", href: "/perfumes?max=999", image: firstImage(merch.cheapest[0]) },
-    newArrivals.length && { label: "New Arrivals", href: "/new-arrivals", image: firstImage(newArrivals[0]), badge: "New" },
-    merch.genderImages.MEN && { label: "Men", href: "/men", image: merch.genderImages.MEN },
-    merch.genderImages.WOMEN && { label: "Women", href: "/women", image: merch.genderImages.WOMEN },
-    ...merch.categoryTiles.map((c) => ({ label: c.name, href: categoryHref(c.slug), image: c.image })),
+  // Simple category tiles; one only shows when it has something to sell.
+  const attars = merch.categoryTiles.find((c) => c.slug === "attars-oils");
+  const tiles = [
+    merch.genderImages.MEN && { title: "For men", note: "Fresh, woody, bold", href: "/men", image: "/media/categories/men.webp" },
+    merch.genderImages.WOMEN && { title: "For women", note: "Floral, soft, bright", href: "/women", image: "/media/categories/women.webp" },
+    attars && { title: "Attars", note: "Pure oils, no alcohol", href: categoryHref(attars.slug), image: "/media/categories/attars.webp" },
+    { title: "All perfumes", note: "Find your everyday scent", href: "/perfumes", image: "/media/categories/all.webp" },
   ].filter(Boolean);
 
   const quad = [
@@ -163,26 +161,14 @@ export default async function HomePage() {
 
   return (
     <>
-      <JsonLd
-        data={[
-          {
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: store.name,
-            url: siteUrl(),
-            logo: siteUrl("/logo.png"),
-            sameAs: [store.instagram, store.facebook, store.youtube].filter(Boolean),
-          },
-          ...(itemList ? [itemList] : []),
-        ]}
-      />
+      {itemList ? <JsonLd data={itemList} /> : null}
 
       <h1 className="sr-only">{`${store.name}: ${home.heroTitle.replace(/\n/g, " ")}`}</h1>
       <HeroCinema slides={cinemaSlides} fallback={{ title: home.heroTitle, subtitle: home.heroSubtitle, eyebrow: store.name }} />
 
       <DealBanner slides={slides} />
 
-      <CategoryCircles items={circles} />
+      <CategoryTiles tiles={tiles} />
 
       <FamilyTiles tiles={merch.familyTiles} />
 

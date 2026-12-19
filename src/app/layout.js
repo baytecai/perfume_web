@@ -50,12 +50,10 @@ export async function generateMetadata() {
       type: "website",
       siteName: store.name,
       locale: "en_IN",
-      url: siteUrl(),
-      title: seo.title,
-      description: seo.description,
+      url: "./", // the page being shared; its title and description are filled in from the page itself
       images: [{ url: seo.ogImage, width: 1200, height: 630 }],
     },
-    twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: [seo.ogImage] },
+    twitter: { card: "summary_large_image", images: [seo.ogImage] },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     formatDetection: { telephone: false },
   };

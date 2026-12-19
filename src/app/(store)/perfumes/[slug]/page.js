@@ -214,7 +214,8 @@ export default async function ProductPage({ params }) {
       },
     },
   };
-  if (p.ratingCount > 0) {
+  // Google only allows ratings that come from reviews shown on the page
+  if (p.reviews.length > 0 && p.ratingCount > 0) {
     productLd.aggregateRating = {
       "@type": "AggregateRating",
       ratingValue: Number(p.ratingAvg.toFixed(1)),
