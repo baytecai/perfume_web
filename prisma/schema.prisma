@@ -76,6 +76,7 @@ model User {
   orders       Order[]
   reviews      Review[]
   wishlist     WishlistItem[]
+  oauthTokens  OAuthToken[]
 }
 
 model Address {
@@ -434,4 +435,48 @@ model AiLog {
   ok        Boolean  @default(true)
   error     String?
   createdAt DateTime @default(now())
+}
+
+/// MCP connector (Claude / ChatGPT) OAuth: dynamically registered clients.
+model OAuthClient {
+  id           String       @id @default(cuid())
+  clientId     String       @unique
+  secretHash   String?
+  name         String
+  redirectUris String[]
+  createdAt    DateTime     @default(now())
+  tokens       OAuthToken[]
+}
+
+/// Short-lived authorization codes (hash only).
+model OAuthCode {
+  id            String   @id @default(cuid())
+  codeHash      String   @unique
+  clientId      String
+  userId        String
+  redirectUri   String
+  codeChallenge String
+  scope         String
+  resource      String?
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+}
+
+/// Access + refresh tokens (hash only). One row = one connected app.
+model OAuthToken {
+  id               String      @id @default(cuid())
+  accessHash       String      @unique
+  refreshHash      String?     @unique
+  clientId         String
+  client           OAuthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  userId           String
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope            String
+  accessExpiresAt  DateTime
+  refreshExpiresAt DateTime?
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime    @default(now())
+
+  @@index([userId])
 }

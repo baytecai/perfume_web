@@ -16,7 +16,7 @@ const SITE_HOST = (() => {
   }
 })();
 // Never rewritten on the admin host: APIs, Next assets, uploaded media and static files (logo.png, icon.png…)
-const PASSTHROUGH = /^\/(api|_next|uploads)(\/|$)|\.[a-z0-9]+$/i;
+const PASSTHROUGH = /^\/(api|_next|uploads|\.well-known)(\/|$)|\.[a-z0-9]+$/i;
 
 const isAdminPath = (p) => p === "/admin" || p.startsWith("/admin/");
 
@@ -64,7 +64,7 @@ export async function middleware(req) {
   // Local / single-host mode: /admin/* protected in place
   if (isAdminPath(pathname) && pathname !== "/admin/login" && !isAdmin) {
     const url = new URL("/admin/login", req.url);
-    url.searchParams.set("next", pathname);
+    url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
   }
 
